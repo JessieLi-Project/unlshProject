@@ -9,6 +9,7 @@ const NotFoundPage = import.meta.env.DEV
   : ProdNotFoundPage;
 
 const BookPage              = lazy(() => import('./pages/book'));
+const LetsGetItStartedPage  = lazy(() => import('./pages/lets-get-it-started'));
 const InquiryPage           = lazy(() => import('./pages/inquiry'));
 const CoachesPreviewPage    = lazy(() => import('./pages/coaches-preview'));
 const AboutPage          = lazy(() => import('./pages/about'));
@@ -27,6 +28,10 @@ export const routes: RouteObject[] = [
   {
     path: '/book',
     element: <BookPage />,
+  },
+  {
+    path: '/lets-get-it-started',
+    element: <LetsGetItStartedPage />,
   },
   {
     path: '/inquiry',
@@ -78,5 +83,5 @@ export const routes: RouteObject[] = [
   },
 ];
 
-export type Path = '/' | '/book' | '/inquiry' | '/coaches-preview' | '/about' | '/login' | '/register' | '/forgot-password' | '/reset-password' | '/coaches' | '/coaches/:id';
+export type Path = '/' | '/book' | '/lets-get-it-started' | '/inquiry' | '/coaches-preview' | '/about' | '/login' | '/register' | '/forgot-password' | '/reset-password' | '/coaches' | '/coaches/:id';
 export type Params = Record<string, string | undefined>;

@@ -426,7 +426,7 @@ Because true success is not just achieved — it is embodied.</p>
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary-green">
-            Take Your Career Path Assessment
+            Take Your Career Alignment Assessment
           </a>
         </div>
       </div>
@@ -1024,7 +1024,7 @@ export default function HomePage() {
       <HeroSection />
       <ValuePropSection />
       <PillarsSection />
-      <SpecialtiesSection />
+      {/* <SpecialtiesSection /> — hidden until coaches are confirmed */}
       <ReviewsSection />
     </>);
 

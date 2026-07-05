@@ -56,7 +56,7 @@ const T = {
   ease: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
 };
 
-const SAVVYCAL_URL = 'https://savvycal.com/jessieli/chat-with-jessie';
+const GOOGLE_CALENDAR_URL = 'https://calendar.app.google/SaySzmkCQBSSPptc9';
 
 // ─── Coach options ─────────────────────────────────────────────────────────────
 const COACHES = [
@@ -443,7 +443,7 @@ export default function BookPage() {
       if (name) params.set('name', name);
       if (email) params.set('email', email);
       if (notes) params.set('note', notes);
-      window.open(`${SAVVYCAL_URL}?${params.toString()}`, '_blank', 'noopener,noreferrer');
+      window.open(`${GOOGLE_CALENDAR_URL}?${params.toString()}`, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -737,7 +737,7 @@ export default function BookPage() {
                 className="submit-row"
                 style={{ display: 'flex', alignItems: 'flex-start', gap: 'clamp(20px, 3vw, 36px)', flexWrap: 'wrap', paddingTop: '4px' }}>
                 <button type="submit" className="btn-book">
-                  Book on SavvyCal →
+                  Book the Call
                 </button>
                 <p style={{
                   fontFamily: 'var(--font-sans)',
@@ -747,7 +747,7 @@ export default function BookPage() {
                   color: T.textFaint,
                   maxWidth: '30ch'
                 }}>
-                  You'll be taken to our scheduling page to pick your exact time.
+                  You'll be taken to our Google Calendar to pick your exact time.
                 </p>
               </div>
             </form>

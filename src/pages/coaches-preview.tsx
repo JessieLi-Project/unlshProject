@@ -442,7 +442,7 @@ function CoachesList() {
           display: 'flex', alignItems: 'center',
           gap: 'clamp(24px, 4vw, 48px)', flexWrap: 'wrap' as const,
         }}>
-        <Link to="/register" className="btn-primary-green">
+        <Link to="/lets-get-it-started" className="btn-primary-green">
           Sign Up — Unlock The Full List
         </Link>
         <Link to="/login" className="cp-ghost-link">
