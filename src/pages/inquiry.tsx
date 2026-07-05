@@ -21,7 +21,7 @@ const C = {
   borderLight:      'rgba(26,26,26,0.10)',
 };
 
-const SAVVYCAL_URL  = 'https://savvycal.com/jessieli/chat-with-jessie';
+const GOOGLE_CALENDAR_URL = 'https://calendar.app.google/SaySzmkCQBSSPptc9';
 const INQUIRY_EMAIL = 'hello@jessieli.co';
 const TOPICS = [
   'Executive coaching',
@@ -500,7 +500,7 @@ function BookForm() {
     e.preventDefault();
     setSubmitMode('call');
     setSubmitted(true);
-    window.open(SAVVYCAL_URL, '_blank', 'noopener,noreferrer');
+    window.open(GOOGLE_CALENDAR_URL, '_blank', 'noopener,noreferrer');
   }
 
   function handleSendEmail(e: React.FormEvent) {
