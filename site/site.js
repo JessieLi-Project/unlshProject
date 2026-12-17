@@ -992,9 +992,16 @@
     if (!a) return;
     e.preventDefault();
     const target = document.getElementById(a.dataset.scroll);
-    target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    // Land on the form itself: on a phone the form sits below the heading and intro, so go to the form; side by side
+    // (laptop), go to the section so the heading shows too. Its blocks show at once instead of fading in late.
+    const card = target.querySelector('.form-card') || target;
+    const stacked = card.getBoundingClientRect().top - target.getBoundingClientRect().top > 120;
+    const to = stacked ? card : target;
+    target.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('in'));
+    const navH = document.getElementById('nav').getBoundingClientRect().height;
     const firstField = target.querySelector('input');
-    if (firstField) firstField.focus({ preventScroll: true });
+    if (firstField) firstField.focus({ preventScroll: true }); // focus first: focusing after a smooth scroll cancels it in Chrome
+    scrollTo({ top: Math.max(0, Math.round(to.getBoundingClientRect().top + scrollY - navH - (stacked ? 16 : 0))), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
 
   let first = true;
