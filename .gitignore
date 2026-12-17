@@ -76,3 +76,4 @@ pids
 
 # Agent memory store
 .memory/
+.vercel
