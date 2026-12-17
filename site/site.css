@@ -574,7 +574,7 @@ a { text-underline-offset: .18em; text-decoration-thickness: 1px; }
 #suForm .or { margin: 0; }
 
 /* Log in (10 Dec) and sign up (11 Dec): focused pages, like the best sign-in pages: no site menu or footer, logo and a way back */
-body:is([data-page="login"], [data-page="signup"], [data-page="match"]) :is(#nav, footer) { display: none; }
+body:is([data-page="login"], [data-page="signup"], [data-page="match"], [data-page="your-story"]) :is(#nav, footer) { display: none; }
 .auth-b { position: relative; padding-top: 104px; }
 .auth-top { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; width: min(calc(var(--wrap) - 2 * var(--gut)), calc(100% - 2 * var(--gut))); min-height: 72px; margin-inline: auto; }
 .auth-top .mark, .auth-top .back { display: inline-flex; align-items: center; min-height: 44px; }

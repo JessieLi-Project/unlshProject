@@ -705,7 +705,8 @@
       <li><b>Any job</b><p>With or without a degree. Every kind of work has a route worth hearing.</p></li>
       <li><b>Honest about setbacks</b><p>Happy to talk about what went wrong, and what you did next.</p></li>
       <li><b>One hour</b><p>Time for one live session online, with a host beside you.</p></li></ul>
-    <p class="soon"><b>Coming soon: Your Story, Their Next Chapter.</b> A questionnaire on your journey, values and passions, so we match you with the right students.</p>
+    <div class="ys-cta"><div><b>Your Story, Their Next Chapter</b><p>A questionnaire on your journey, values and passions, so we can match you with the right students. About 10 to 12 minutes.</p></div>
+      <a class="btn btn-primary" href="#your-story">Start the questionnaire ${ic('arrow')}</a></div>
   </div></section>
   <section class="section tint" id="apply"><div class="wrap contact">
     <div><h2>Apply in five minutes</h2><p class="lead">Your job and your route in one line. We take it from there.</p>
@@ -729,7 +730,7 @@
   // Back to site returns to the last real page (the router sets it), so Save a seat, then Log in, then Back lands on the session again.
   // '' until a real page was seen: Exit from the questions then goes to the student page, Back to site to the front page.
   let backTo = '';
-  const FOCUSED = ['login', 'signup', 'match'];
+  const FOCUSED = ['login', 'signup', 'match', 'your-story'];
   const authTop = () => `<div class="auth-top"><a class="mark" href="#home" aria-label="UN/SH home">UN<span>/</span>SH</a><a class="link back" href="#${esc(backTo || 'home')}">${ic('left')}Back to site</a></div>`;
 
   /* ---------- Sign up (step by step) ---------- */
@@ -951,6 +952,7 @@
   const homeView = HomeView({ esc, ic, person, photo, routeLine, matchRow, sessionsOf, fmt, countdown, match, rankPeople, readWords, toggleIn, slot, bindSaves, onLeave,
     resetMatch: () => { match.a = fresh(); match.i = 0; match.fin = false; match.result = null; },
     rerender: (focusSel) => { go(true); const el = document.querySelector(focusSel); if (el) el.focus(); } });
+  const storyView = StoryView({ esc, ic, fld, jumpTo: (y) => jumpTo(y), watchBar: (el) => { if (barWatch && el) { barWatch.disconnect(); barWatch.observe(el); } } });
   const ROUTES = {
     home: ['A mentorship platform for youth', homeView.front, homeView.bindFront],
     students: ['For students', homeView.html, homeView.bind],
@@ -960,6 +962,7 @@
     matches: ['Your mentors', matchesPage, bindMatches],
     schools: ['For schools', schools, () => { homeView.bindPreview(); bindSimpleForm('contactForm', ['cname', 'cschool', 'cemail'], ['cemail'], '<b>Thank you.</b> We will be in touch.'); }],
     safety: ['Safety and parents', pagesView.safety, pagesView.bindSafety],
+    'your-story': [storyView.title, () => storyView.page(backTo === 'your-story' ? '' : backTo), storyView.bind],
     'for-mentors': ['For mentors', become, () => bindSimpleForm('applyForm', ['aname', 'aemail', 'ajob', 'aroute'], ['aemail'], '<b>Thank you.</b> We will read your application.')],
     signup: ['Sign up', signup, bindSignup],
     login: ['Log in', pagesView.login, pagesView.bindLogin],
@@ -1035,7 +1038,7 @@
     document.querySelectorAll('.nav-links a').forEach((a) => { if (a.getAttribute('href') === `#${navKey}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     setMenu(false);
     if (stay === true) jumpTo(y);
-    else if (!first) { jumpTo(0); (v.key === 'match' ? document.getElementById('qtext') : main).focus({ preventScroll: true }); }
+    else if (!first) { jumpTo(0); (['match', 'your-story'].includes(v.key) ? document.getElementById('qtext') : main).focus({ preventScroll: true }); }
     first = false;
   };
   window.addEventListener('hashchange', () => go());
