@@ -180,7 +180,7 @@ test('other websites cannot post', async () => {
 });
 
 test('the live site, its previews and a local copy may post', async () => {
-  for (const origin of ['https://un-lsh.com', 'https://www.un-lsh.com', 'https://unlsh-project-git-feat-your-story-jessie.vercel.app', 'http://127.0.0.1:8765', 'http://localhost:3000']) {
+  for (const origin of ['https://un-lsh.com', 'https://www.un-lsh.com', 'https://unlsh-project-git-feat-your-story-hello-57073076s-projects.vercel.app', 'https://unlsh-project-nfgwjwcvy-hello-57073076s-projects.vercel.app', 'https://unlsh-project.vercel.app', 'http://127.0.0.1:8765', 'http://localhost:3000']) {
     const r = await handle({ ...req({}, { headers: { origin, 'content-type': 'application/json' } }), fetchImpl: okFetch() });
     assert.equal(r.status, 200, origin);
   }
@@ -309,4 +309,11 @@ test('the questionnaire page uses exactly the server’s fields and options', as
     assert.ok({ text: ['text'], long: ['long'], int: ['int', 'scale'], many: ['many'], one: ['one'], bool: ['bool'], date: ['date'] }[s.kind].includes(f.type), `${f.k}: page ${f.type}, server ${s.kind}`);
   }
   assert.equal(sections.length, 9);
+});
+
+test("a look-alike Vercel project cannot send: only previews in Jessie's own team", async () => {
+  for (const origin of ['https://unlsh-project-evil.vercel.app', 'https://unlsh-project-x-hello-57073076s-projects.vercel.app.evil.com', 'https://unlsh-project-git-x-someone-else.vercel.app']) {
+    const r = await handle({ ...req({}, { headers: { origin, 'content-type': 'application/json' } }), fetchImpl: async () => assert.fail('no save') });
+    assert.equal(r.status, 403, origin);
+  }
 });

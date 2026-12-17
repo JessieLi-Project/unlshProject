@@ -1,7 +1,7 @@
 /* Mentors, profile, safety and log in: the interactive versions (9 Dec). Loaded before site.js, which passes its helpers in. */
 // eslint-disable-next-line no-unused-vars
 const PagesView = (u) => {
-  const { esc, ic, person, photo, routeLine, sessionsOf, fmt, head, crumb, firstName, matchRow, match, fld, checkRequired, notSent, onLeave, authTop, googleBtn } = u;
+  const { esc, ic, person, photo, routeLine, sessionsOf, fmt, head, crumb, firstName, matchRow, match, fld, checkRequired, notSent, notOpen, acctSoon, onLeave, authTop, googleBtn } = u;
 
   // Matched for you: one of the three mentors from "Find your mentors".
   const mine = (p) => Boolean(match.result) && match.result.people.some((m) => m.id === p.id);
@@ -219,7 +219,7 @@ const PagesView = (u) => {
     ${authTop()}
     <div class="auth-card">
       <h1>Welcome back</h1><p class="sub">Log in to see your saved sessions.</p>
-      ${googleBtn('googleIn')}
+      ${acctSoon()}${googleBtn('googleIn')}
       <form class="form" id="loginForm" novalidate>
         <div id="step1">${fld('lemail', 'Email', 'email', 'autocomplete="username"')}
           <button class="btn btn-primary" type="submit">Continue ${ic('arrow')}</button></div>
@@ -266,23 +266,25 @@ const PagesView = (u) => {
     note.addEventListener('click', (e) => {
       if (!e.target.closest('#sendReset')) return;
       note.setAttribute('role', 'status');
-      note.textContent = `If an account uses ${document.getElementById('lemail').value.trim()}, we have sent a link to reset the password.`;
+      note.textContent = 'Accounts are not open yet, so there is no password to reset. Nothing was sent.';
     });
     // The clicked control is replaced, so move keyboard focus to the result instead of losing it to the page.
+    const SOON = '<b>Accounts are not open yet,</b> so you can’t log in. Nothing was sent. Meanwhile you can <a href="#match">get matched</a> or <a href="#webinars">browse webinars</a>.';
     const focusResult = () => { const r = document.querySelector('.auth-card .note-box'); if (r) { r.tabIndex = -1; r.focus(); } };
     // Design preview: Google shows the same result as the email path; nothing is sent to Google.
     document.getElementById('googleIn').addEventListener('click', (e) => {
       const or = e.currentTarget.nextElementSibling;
       e.currentTarget.remove();
       if (or) or.remove();
-      f.outerHTML = notSent('<b>You are logged in with Google.</b> Your saved sessions are on the <a href="#webinars">webinars page</a>.');
+      document.querySelectorAll('.auth-card .acct-soon').forEach((n) => n.remove());
+      f.outerHTML = notOpen(SOON);
       focusResult();
     });
     u.bindLive(f);
     f.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!step1.hidden) { if (checkRequired(['lemail'], ['lemail'])) showStep(true); return; }
-      if (checkRequired(['lpass'], [])) { f.outerHTML = notSent('<b>You are logged in.</b> Your saved sessions are on the <a href="#webinars">webinars page</a>.'); focusResult(); }
+      if (checkRequired(['lpass'], [])) { document.querySelectorAll('.auth-card .acct-soon').forEach((n) => n.remove()); f.outerHTML = notOpen(SOON); focusResult(); }
     });
   };
 

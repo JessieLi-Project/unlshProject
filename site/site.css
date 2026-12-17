@@ -657,3 +657,7 @@ body[data-page="home"] .foot-mark { display: none; }
 
 /* Text from Airtable can hold a very long word (a link, a long name): break it rather than push the page sideways. */
 main { overflow-wrap: break-word; }
+
+/* "Accounts open soon" (17 Dec): the same space above as below, so it reads as part of the card, not stuck to the line above. */
+.auth-card .acct-soon { margin: 20px 0 22px; }
+.auth2-form .acct-soon { margin: -6px 0 28px; max-width: 480px; } /* the same width as the form under it */

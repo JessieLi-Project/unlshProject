@@ -165,7 +165,8 @@ export function validate(answers) {
 }
 
 /* ---------- The request ---------- */
-const ORIGINS = [/^https:\/\/(www\.)?un-lsh\.com$/, /^https:\/\/unlsh-project(-[a-z0-9-]+)?\.vercel\.app$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
+// Previews only from Jessie's own Vercel team: anyone can create a project called unlsh-project-something.
+const ORIGINS = [/^https:\/\/(www\.)?un-lsh\.com$/, /^https:\/\/unlsh-project(-[a-z0-9-]+)?-hello-57073076s-projects\.vercel\.app$/, /^https:\/\/unlsh-project\.vercel\.app$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const MAX_BODY = 60000; // characters of JSON; a full answer is well under this
 const MIN_MS = 20000; // nobody answers nine sections in under 20 seconds

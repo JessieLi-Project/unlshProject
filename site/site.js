@@ -610,6 +610,9 @@
     return !firstBad;
   };
   const notSent = (html) => `<div class="note-box" role="status">${ic('check')}<p>${html}</p></div>`;
+  // Accounts are not open yet (17 Dec 2026): log in and sign up say so plainly, and never claim to save, send or log in.
+  const acctSoon = () => `<div class="note-box acct-soon">${ic('info')}<p><b>Accounts open soon.</b> This is a preview: nothing you type here is saved or sent.</p></div>`;
+  const notOpen = (html) => `<div class="note-box" role="status">${ic('info')}<p>${html}</p></div>`;
   // Emails are checked when you leave the field; a shown error clears as soon as it is fixed.
   const bindLive = (form) => {
     const check = (el, strict, mayClear = true) => {
@@ -648,10 +651,54 @@
       else if (el.getAttribute('aria-invalid') === 'true' && el.value.trim()) setErr(el.id, '');
     });
   };
-  const bindSimpleForm = (formId, ids, emails, what) => {
+  // Schools "Talk to us" and "Apply to be a mentor" save to Airtable "Enquiries" through /api/enquiry (17 Dec 2026).
+  // A hidden box bots fill in; people never see it or tab to it.
+  const trap = (id) => `<div class="ys-hp" aria-hidden="true"><label for="${id}">Leave this empty</label><input id="${id}" name="${id}-x" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true"></div>`;
+  const newId = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID()
+    : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
+  const SERVER_SAYS = { required: 'Please fill this in.', email: 'Enter an email like name@example.com.', too_long: 'This is too long. Please shorten it.' };
+  const bindEnquiry = (formId, type, map, required, emails, thanks) => {
     const f = document.getElementById(formId);
     bindLive(f);
-    f.addEventListener('submit', (e) => { e.preventDefault(); if (checkRequired(ids, emails)) f.outerHTML = notSent(what); });
+    const started = Date.now(); const id = newId(); // the same id on a retry, so a send that did arrive is not saved twice
+    const btn = f.querySelector('button[type="submit"]'); const label = btn.innerHTML;
+    const alertEl = f.querySelector('.form-alert');
+    let sending = false;
+    const busy = (on) => { sending = on; btn.disabled = on; btn.innerHTML = on ? 'Sending…' : label; };
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (sending) return;
+      alertEl.textContent = '';
+      if (!checkRequired(required, emails)) return;
+      const fields = {};
+      Object.entries(map).forEach(([el, name]) => { const v = val(el); if (v) fields[name] = v; });
+      busy(true);
+      const stop = new AbortController(); const timer = setTimeout(() => stop.abort(), 20000);
+      let r = null;
+      try {
+        r = await fetch('/api/enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: stop.signal,
+          body: JSON.stringify({ type, fields, hp: f.querySelector('.ys-hp input').value, t: Date.now() - started, id }) });
+      } catch (err) { r = null; } finally { clearTimeout(timer); }
+      if (r && r.ok) {
+        f.outerHTML = notSent(thanks);
+        const n = main.querySelector('.note-box[role="status"]'); n.tabIndex = -1; n.focus();
+        return;
+      }
+      busy(false);
+      if (r && r.status === 400) {
+        let j = {}; try { j = await r.json(); } catch (err) { /* no body */ }
+        const codes = (j && j.codes) || {};
+        const bad = Object.entries(map).filter(([, name]) => codes[name]);
+        if (bad.length) { bad.forEach(([el, name]) => setErr(el, SERVER_SAYS[codes[name]] || 'Please check this.')); document.getElementById(bad[0][0]).focus(); return; }
+      }
+      // No answer at all is the connection; any answer from us is our side, so say so. Focus back on the button to retry;
+      // the message is set on the next frame so a screen reader announces it even when it is the same as last time.
+      const msg = !r ? 'Sorry, we couldn’t send this. Please check your connection and try again. What you typed is still here.'
+        : r.status === 429 ? 'We limit how many messages can be sent in an hour. Please try again in an hour. What you typed is still here.'
+          : 'Sorry, we couldn’t send this on our side. Please try again in a few minutes. What you typed is still here.';
+      btn.focus();
+      requestAnimationFrame(() => { alertEl.textContent = msg; });
+    });
   };
 
   /* ---------- Schools ---------- */
@@ -692,10 +739,11 @@
         <li><b>We plan sessions together</b><span>From the schedule, or a topic your students ask about.</span></li>
         <li><b>Your students sign up</b><span>A parent or guardian approves each under-18.</span></li></ol></div>
     <div class="form-card"><form class="form" id="contactForm" novalidate>
-      <div class="row2">${fld('cname', 'Your name', 'text', 'autocomplete="name"')}
-      ${fld('cschool', 'School or university', 'text', 'autocomplete="organization"')}</div>
-      ${fld('cemail', 'Work email', 'email', 'autocomplete="email"')}
-      ${fld('cmsg', 'What would you like to know?', 'textarea', '', 'Optional')}
+      <div class="row2">${fld('cname', 'Your name', 'text', 'autocomplete="name" maxlength="100"')}
+      ${fld('cschool', 'School or university', 'text', 'autocomplete="organization" maxlength="150"')}</div>
+      ${fld('cemail', 'Work email', 'email', 'autocomplete="email" maxlength="200"')}
+      ${fld('cmsg', 'What would you like to know?', 'textarea', 'maxlength="2000"', 'Optional')}
+      ${trap('cTrap')}<p class="err form-alert" role="alert"></p>
       <button class="btn btn-primary" type="submit">Send</button></form></div>
   </div></section>`;
 
@@ -725,10 +773,11 @@
         <li><b>Build your profile</b><span>Your route, step by step, and what students can ask you.</span></li>
         <li><b>Host with a moderator</b><span>A UN/SH host runs the session and checks every question.</span></li></ol></div>
     <div class="form-card"><form class="form" id="applyForm" novalidate>
-      <div class="row2">${fld('aname', 'Your name', 'text', 'autocomplete="name"')}
-      ${fld('aemail', 'Email', 'email', 'autocomplete="email"')}</div>
-      ${fld('ajob', 'Your job', 'text', 'autocomplete="organization-title"', 'For example: nurse, sound engineer, accountant')}
-      ${fld('aroute', 'Your route in one line', 'text', '', 'For example: Sciences / retook exams / medical degree / doctor')}
+      <div class="row2">${fld('aname', 'Your name', 'text', 'autocomplete="name" maxlength="100"')}
+      ${fld('aemail', 'Email', 'email', 'autocomplete="email" maxlength="200"')}</div>
+      ${fld('ajob', 'Your job', 'text', 'autocomplete="organization-title" maxlength="100"', 'For example: nurse, sound engineer, accountant')}
+      ${fld('aroute', 'Your route in one line', 'text', 'maxlength="200"', 'For example: Sciences / retook exams / medical degree / doctor')}
+      ${trap('aTrap')}<p class="err form-alert" role="alert"></p>
       <button class="btn btn-primary" type="submit">Send application</button></form></div>
   </div></section>`;
 
@@ -771,20 +820,15 @@
     if (su.step === 3) return `${top(3)}<div class="note-box">${ic('shield')}<p>You are under 18, so a parent or guardian approves your account before you can save a seat.</p></div>
       ${fld('guardian', 'Parent or guardian email', 'email', `autocomplete="off" value="${esc(su.guardian)}"`)}
       <label class="check"><input type="checkbox" id="consent"${su.consent ? ' checked' : ''}><span>I am happy for UN/SH to email my parent or guardian about my account.</span></label><p class="err" id="consent-e" role="alert"></p>`;
-    const to = su.age !== null && su.age < 18 ? 'your parent or guardian' : 'you';
-    const minor = su.age !== null && su.age < 18;
-    return `<div class="done" role="status"><svg class="done-mark" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7 7 15-15"/></svg>
-      <h2>Almost there${su.google ? '' : `, ${esc(su.name)}`}.</h2><p>${su.google && !minor ? 'Your Google account is connected, so there is no email to confirm.' : `We have emailed ${to} a link to confirm the account.`}</p></div>
-      <ol class="sf-steps">${minor ? '<li><b>Your parent or guardian approves</b><span>They get an email that explains UN/SH.</span></li>' : su.google ? '' : '<li><b>Confirm your email</b><span>Open the link we send you.</span></li>'}
-        ${match.result ? '<li><b>Pick a webinar from your matches</b><span>Each mentor’s next session is one tap away.</span></li>' : '<li><b>Find your mentors</b><span>Four quick questions, then mentors and sessions that fit you.</span></li>'}
-        <li><b>Save a seat</b><span>Pick a live webinar and join on the day.</span></li></ol>
+    return `<div class="done" role="status">
+      <h2>Thanks for trying it.</h2><p>Accounts open soon. Nothing you typed was saved or sent, and no one was emailed.</p></div>
       <div class="actions">${match.result ? '<a class="btn btn-primary" href="#matches">See your matches</a>' : '<a class="btn btn-primary" href="#match">Find your mentors</a>'}<a class="btn btn-quiet" href="#webinars">Browse webinars</a></div>`;
   };
   const signupForm = () => `${signupBody()}${su.step < 4 ? `<div class="quiz-nav">${su.step > 1 ? '<button class="btn btn-quiet" type="button" id="suBack">Back</button>' : ''}<button class="btn btn-primary" type="submit" id="go">Continue</button></div>
     <p class="muted" style="font-size:15px">Already have an account? <a href="#login">Log in</a></p>` : ''}`;
   const signup = () => `<section class="auth2">${authTop()}<div class="wrap auth2-grid">
     <div class="auth2-form"><h1>Create your account</h1><p class="lead">It takes about two minutes.</p>
-      <form class="form" id="suForm" novalidate>${signupForm()}</form></div>
+      ${su.step < 4 ? acctSoon() : ''}<form class="form" id="suForm" novalidate>${signupForm()}</form></div>
     ${(() => { const m = person('maya') || PEOPLE.find((p) => p.img) || PEOPLE[0]; return `<div class="auth2-side"><p>Students join live webinars with people who took <span class="hl-y">real routes.</span></p>
       <figure class="su-m"><img src="${photo(m.id)}" alt="" draggable="false"><figcaption><b>${esc(m.name)}</b><small>${esc(m.job)}</small>
         <span class="su-route">${m.route.map((r) => r.set ? `<mark><span class="sr">Setback: </span>${esc(r.t)}</mark>` : esc(r.t)).join(' <i aria-hidden="true">/</i> ')}</span></figcaption></figure></div>`; })()}
@@ -826,6 +870,7 @@
   };
   const drawSignup = () => {
     const f = document.getElementById('suForm');
+    if (su.step >= 4) document.querySelectorAll('main .acct-soon').forEach((n) => n.remove()); // the finish says it itself
     f.innerHTML = signupForm();
     const firstFocus = f.querySelector('input, a.btn');
     if (firstFocus) firstFocus.focus();
@@ -958,7 +1003,7 @@
   };
 
   /* ---------- Router ---------- */
-  const pagesView = PagesView({ esc, ic, person, photo, routeLine, sessionsOf, fmt, head, crumb, firstName, matchRow, match, fld, checkRequired, notSent, onLeave, bindLive, authTop, googleBtn });
+  const pagesView = PagesView({ esc, ic, person, photo, routeLine, sessionsOf, fmt, head, crumb, firstName, matchRow, match, fld, checkRequired, notSent, notOpen, acctSoon, onLeave, bindLive, authTop, googleBtn });
   const homeView = HomeView({ esc, ic, person, photo, routeLine, matchRow, sessionsOf, fmt, countdown, match, rankPeople, readWords, toggleIn, slot, bindSaves, onLeave,
     resetMatch: () => { match.a = fresh(); match.i = 0; match.fin = false; match.result = null; },
     rerender: (focusSel) => { go(true); const el = document.querySelector(focusSel); if (el) el.focus(); } });
@@ -970,10 +1015,10 @@
     'mentors': ['Mentors', pagesView.roleModels, pagesView.bindRoleModels],
     match: ['Find your mentors', matchPage, bindMatchPage],
     matches: ['Your mentors', matchesPage, bindMatches],
-    schools: ['For schools', schools, () => { homeView.bindPreview(); bindSimpleForm('contactForm', ['cname', 'cschool', 'cemail'], ['cemail'], '<b>Thank you.</b> We will be in touch.'); }],
+    schools: ['For schools', schools, () => { homeView.bindPreview(); bindEnquiry('contactForm', 'School', { cname: 'Name', cschool: 'School or university', cemail: 'Email', cmsg: 'Message' }, ['cname', 'cschool', 'cemail'], ['cemail'], '<b>Thank you.</b> We have your message and will reply by email.'); }],
     safety: ['Safety and parents', pagesView.safety, pagesView.bindSafety],
     'your-story': [storyView.title, () => storyView.page(backTo === 'your-story' ? '' : backTo), storyView.bind],
-    'for-mentors': ['For mentors', become, () => bindSimpleForm('applyForm', ['aname', 'aemail', 'ajob', 'aroute'], ['aemail'], '<b>Thank you.</b> We will read your application.')],
+    'for-mentors': ['For mentors', become, () => bindEnquiry('applyForm', 'Mentor', { aname: 'Name', aemail: 'Email', ajob: 'Job', aroute: 'Route in one line' }, ['aname', 'aemail', 'ajob', 'aroute'], ['aemail'], '<b>Thank you.</b> We have your application and will email you to arrange a short call.')],
     signup: ['Sign up', signup, bindSignup],
     login: ['Log in', pagesView.login, pagesView.bindLogin],
   };
