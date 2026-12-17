@@ -6,7 +6,8 @@
   "redirects": [
     { "source": "/login", "destination": "/#login", "permanent": false },
     { "source": "/register", "destination": "/#signup", "permanent": false },
-    { "source": "/:path((?!.*\\.).+)", "destination": "/", "permanent": false }
+    { "source": "/your-story", "destination": "/#your-story", "permanent": false },
+    { "source": "/:path((?!api/)(?!.*\\.).+)", "destination": "/", "permanent": false }
   ],
   "headers": [
     { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
