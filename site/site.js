@@ -705,7 +705,7 @@
       <li><b>Any job</b><p>With or without a degree. Every kind of work has a route worth hearing.</p></li>
       <li><b>Honest about setbacks</b><p>Happy to talk about what went wrong, and what you did next.</p></li>
       <li><b>One hour</b><p>Time for one live session online, with a host beside you.</p></li></ul>
-    <div class="ys-cta"><div><b>Your Story, Their Next Chapter</b><p>A questionnaire on your journey, values and passions, so we can match you with the right students. About 10 to 12 minutes.</p></div>
+    <div class="ys-cta"><div><h3>Your Story, Their Next Chapter</h3><p>A questionnaire on your journey, values and passions, so we can match you with the right students. About 10 to 12 minutes.</p></div>
       <a class="btn btn-primary" href="#your-story">Start the questionnaire ${ic('arrow')}</a></div>
   </div></section>
   <section class="section tint" id="apply"><div class="wrap contact">
