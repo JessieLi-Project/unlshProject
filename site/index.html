@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="b2">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UN/SH: a mentorship platform for youth</title>
+<meta name="description" content="UN/SH is a mentorship platform for youth. Mentors share how they really got there, setbacks included, in live sessions for students, schools and universities.">
+<meta name="claude:search" content="A design preview of the UN/SH website, a youth mentoring platform where mentors share the real route into their job in live, moderated webinars. Visitors can browse a webinar schedule, read mentor profiles, answer four quick questions and a line in their own words, on a focused page, to get matched with mentors and sessions, read the safety rules and a page for schools, and try the sign-up steps. White pages with navy blue and yellow highlights; names, dates and photos are samples.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500..800&family=Funnel+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<script>document.body.dataset.page = (location.hash.slice(1) || 'home');</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9.5 5V3h5v2M9 14h6v4H9z"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9.5 12 5l10 4.5L12 14z"/><path d="M6 11.5v4.5c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5M22 9.5v5"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M7 9h6M7 12h4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="9.5" cy="8" r="3.5"/><path d="M21 20v-1a4 4 0 0 0-3-3.9M16 4.2a3.5 3.5 0 0 1 0 6.7"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l.9-5.4A8 8 0 1 1 21 12Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-room" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="mark" href="#home" aria-label="UN/SH home">UN<span>/</span>SH</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#webinars">Webinars</a><a href="#mentors">Mentors</a><a href="#schools">For schools</a><a href="#safety">Safety</a>
+    </nav>
+    <div class="nav-end">
+      <a class="login" href="#login">Log in</a>
+      <a class="btn btn-primary btn-sm" href="#match">Get matched</a>
+      <button class="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><svg class="i"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <div class="sheet" id="sheet">
+    <nav class="wrap" aria-label="Menu">
+      <a href="#webinars">Webinars</a><a href="#mentors">Mentors</a><a href="#match">Get matched</a><a href="#students">For students</a><a href="#schools">For schools</a><a href="#safety">Safety and parents</a><a href="#for-mentors">Become a mentor</a><a href="#login">Log in</a>
+      <a class="btn btn-primary" href="#signup">Sign up</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><a class="mark" href="#home">UN<span>/</span>SH</a><p class="foot-line">Unleash your untapped potential</p></div>
+      <div><h4>Students</h4><ul><li><a href="#students">For students</a></li><li><a href="#match">Get matched</a></li><li><a href="#webinars">Webinars</a></li><li><a href="#mentors">Meet the mentors</a></li><li><a href="#signup">Sign up</a></li></ul></div>
+      <div><h4>Schools</h4><ul><li><a href="#schools">For schools</a></li><li><a href="#safety">Safety and parents</a></li></ul></div>
+      <div><h4>Mentors</h4><ul><li><a href="#for-mentors">For mentors</a></li><li><a href="#login">Log in</a></li></ul></div>
+    </div>
+    <p class="note">Design preview: names, sessions and photos are samples, and the AI matching is simulated.</p>
+    <p class="foot-mark" aria-hidden="true">UN<span>/</span>SH</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="home.js"></script>
+<script src="pages.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

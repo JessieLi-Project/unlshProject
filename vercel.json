@@ -1,7 +1,14 @@
 {
-  "buildCommand": "vite build",
-  "outputDirectory": "dist/client",
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+  "framework": null,
+  "installCommand": "echo 'static site: nothing to install'",
+  "buildCommand": "echo 'static site: nothing to build'",
+  "outputDirectory": "site",
+  "redirects": [
+    { "source": "/login", "destination": "/#login", "permanent": false },
+    { "source": "/register", "destination": "/#signup", "permanent": false },
+    { "source": "/:path((?!.*\\.).+)", "destination": "/", "permanent": false }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
   ]
 }
