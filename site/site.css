@@ -654,3 +654,6 @@ body[data-page="home"] .foot-mark { display: none; }
 .picks-door .door-vis img { width: 100%; height: 100%; object-fit: cover; }
 .picks-door .pick b { font-family: var(--display); font-weight: 700; font-size: 18px; }
 @media (max-width: 600px) { .picks-door .pick { min-height: 64px; } .picks-door .door-vis { width: 48px; height: 48px; } }
+
+/* Text from Airtable can hold a very long word (a link, a long name): break it rather than push the page sideways. */
+main { overflow-wrap: break-word; }

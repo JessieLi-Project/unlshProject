@@ -6,7 +6,7 @@ const HomeView = (u) => {
   const upcoming = () => {
     const all = [...WEBINARS].sort((a, b) => a.start.localeCompare(b.start));
     const now = Date.now();
-    const ahead = all.filter((w) => new Date(w.start).getTime() + 60 * 60000 > now);
+    const ahead = all.filter((w) => new Date(w.start).getTime() + (w.len || 60) * 60000 > now);
     return ahead.length ? ahead : all;
   };
 

@@ -6,7 +6,7 @@
   const toDate = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   // Session times are stored in UTC and shown in the visitor's own time zone.
   const zoneAt = (d) => { try { return new Intl.DateTimeFormat('en-GB', { timeZoneName: 'short' }).formatToParts(d).find((x) => x.type === 'timeZoneName').value; } catch (e) { return ''; } };
-  const TZ = zoneAt(new Date(WEBINARS[0].start));
+  const tzLabel = () => zoneAt(WEBINARS[0] ? new Date(WEBINARS[0].start) : new Date());
   const fmt = (w) => {
     const d = new Date(w.start);
     return {
@@ -20,7 +20,7 @@
   const countdown = (w) => {
     const d = new Date(w.start); const now = new Date();
     const days = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / DAY_MS);
-    const end = new Date(d.getTime() + 60 * 60000);
+    const end = new Date(d.getTime() + (w.len || 60) * 60000);
     if (now >= d && now < end) return 'Live now';
     if (now >= end) return 'Took place';
     if (days === 0) return 'Today';
@@ -34,12 +34,20 @@
     get: (k) => { if (k in mem) return mem[k]; try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) { /* blocked: kept for this visit */ } },
   };
-  const saved = () => { try { return JSON.parse(store.get('unsh-saved') || '[]'); } catch (e) { return []; } };
+  // Only sessions that still exist count (sample ids saved before the real content came in drop out).
+  const saved = () => { let l; try { l = JSON.parse(store.get('unsh-saved') || '[]'); } catch (e) { l = []; } return Array.isArray(l) ? l.filter((id) => WEBINARS.some((w) => w.id === id)) : []; };
   const setSaved = (list) => store.set('unsh-saved', JSON.stringify(list));
   const person = (id) => PEOPLE.find((p) => p.id === id);
   const firstName = (p) => p.name.replace(/^Dr /, '').split(' ')[0];
   const sessionsOf = (id) => WEBINARS.filter((w) => w.host === id).sort(byStart);
-  const photo = (id) => `img/${id}.jpg`;
+  // A real role model shows their photo only with consent (content.js); without one, their initials on navy.
+  const initials = (n) => n.replace(/^Dr\.? /, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const photo = (id) => {
+    const p = person(id);
+    if (!p || !p.real) return `img/${id}.jpg`;
+    if (/^https:\/\/[^"'<>\s`]+$/.test(p.img || '')) return p.img; // used inside src="": nothing that could leave the attribute
+    return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><rect width="400" height="500" fill="#1F4476"/><text x="200" y="250" dy=".35em" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="150" fill="#F5C518">${esc(initials(p.name))}</text></svg>`)}`;
+  };
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   const routeLine = (p) => p.route.map((r, i) => {
@@ -62,7 +70,7 @@
   /* ---------- Webinars ---------- */
   const filter = { area: 'all', aud: 'all', q: '', saved: false };
   const webinars = () => `<section class="page-head wb-head"><div class="wrap wb-top">
-    <div><h1>Live webinars</h1><p class="lead">One hour, live, with someone who does the job. A talk, then small breakout rooms where a host checks your question. Times are in your time zone${TZ ? ` (${esc(TZ)})` : ''}.</p></div>
+    <div><h1>Live webinars</h1><p class="lead">Live online, with someone who does the job. A talk, then small breakout rooms where a host checks your question. Times are in your time zone${tzLabel() ? ` (${esc(tzLabel())})` : ''}.</p></div>
     <div class="wb-search"><label class="sr" for="q">Search webinars</label>${ic('search')}<input id="q" type="search" placeholder="Search a job, a topic or a name" autocomplete="off"></div>
   </div></section>
   <section class="wrap wb">
@@ -165,7 +173,7 @@
     <div>
       <a class="host-card" href="#mentor-${h.id}" style="text-decoration:none"><img src="${photo(h.id)}" alt=""><div><div class="person-name">${esc(h.name)}</div><div class="person-job">${esc(h.job)}</div><p class="route" style="margin-top:6px">${routeLine(h)}</p></div></a>
       <div class="block" style="margin-top:48px"><h2>What you will hear</h2><ul class="ticks">${w.learn.map((l) => `<li>${ic('check')}${esc(l)}</li>`).join('')}</ul></div>
-      <div class="block"><h2>How the hour runs</h2><ol class="agenda">${AGENDA.map(([t, b, d]) => `<li><span class="num">${t}</span><div><b>${b}</b><p>${esc(d.replace('{first}', firstName(h)))}</p></div></li>`).join('')}</ol></div>
+      <div class="block"><h2>${(w.len || 60) === 60 ? 'How the hour runs' : 'How the session runs'}</h2><ol class="agenda">${AGENDA.map(([t, b, d]) => `<li><span class="num">${(w.len || 60) === 60 ? t : ''}</span><div><b>${b}</b><p>${esc(d.replace('{first}', firstName(h)))}</p></div></li>`).join('')}</ol></div>
       <div class="block"><h2>Safety in this session</h2><ul class="wd-safe">
         <li><b>Groups only</b>Under-18s join as a group, never one-to-one.</li>
         <li><b>Every question checked</b>Questions are asked in breakout rooms, and a host checks each one first.</li>
@@ -176,7 +184,7 @@
       <div class="when"><b>${t.date}</b><span>${t.day}, ${t.time} your time <span class="tz">${esc(t.tz)}</span></span></div>
       <p class="countdown">${ic('clock')}${countdown(w)}</p>
       <ul class="facts">
-        <li>${ic('room')}60 minutes, live online</li>
+        <li>${ic('room')}${w.len || 60} minutes, live online</li>
         <li>${ic('users')}For ${w.aud.map((a) => ({ school: 'high school students aged 16 to 18', uni: 'university students' })[a]).join(' and ')}</li>
         <li>${ic('msg')}Questions in breakout rooms, checked by a host</li></ul>
       <button class="btn btn-primary" type="button" id="seat">Save a seat ${ic('arrow')}</button>
@@ -692,13 +700,15 @@
   </div></section>`;
 
   /* ---------- For mentors (door 3 on the front page; was 'Become a role model' until 15 Dec) ---------- */
-  const becomeAside = `<figure class="photo"><img src="img/sofia.jpg" alt="Sofia Alves, a documentary producer and UN/SH mentor" style="object-position:50% 22%">
-      <figcaption class="caption"><span class="badge"><span class="dot"></span>Mentor</span><span>Sofia Alves, documentary producer</span></figcaption></figure>`;
+  // A mentor beside the heading: Sofia among the samples, else the first real mentor with a photo.
+  const becomeAside = () => { const m = person('sofia') || PEOPLE.find((p) => p.img) || PEOPLE[0];
+    return `<figure class="photo"><img src="${photo(m.id)}" alt="${esc(m.name)}, ${esc(m.job.toLowerCase())} and UN/SH mentor"${m.id === 'sofia' ? ' style="object-position:50% 22%"' : ''}>
+      <figcaption class="caption"><span class="badge"><span class="dot"></span>Mentor</span><span>${esc(m.name)}, ${esc(m.job.toLowerCase())}</span></figcaption></figure>`; };
   // The first screen says what it is and the next step (15 Dec): Apply jumps to the form.
   const become = () => `<section class="page-head"><div class="wrap head-split">
     <div><h1>Share the route you really took</h1><p class="lead">One hour, online, with students who want to know how you got there. The setbacks are the most useful part.</p>
       <div class="actions" style="margin-top:28px"><a class="btn btn-primary" href="#for-mentors" data-scroll="apply">Apply to be a mentor ${ic('arrow')}</a><a class="btn btn-quiet" href="#login">Already a mentor? Log in</a></div></div>
-    ${becomeAside}</div></section>
+    ${becomeAside()}</div></section>
   <section class="section" style="padding-top:clamp(40px,5vw,72px)"><div class="wrap">
     <h2 style="margin-bottom:32px">Who we are looking for</h2>
     <ul class="icards three">
@@ -775,8 +785,8 @@
   const signup = () => `<section class="auth2">${authTop()}<div class="wrap auth2-grid">
     <div class="auth2-form"><h1>Create your account</h1><p class="lead">It takes about two minutes.</p>
       <form class="form" id="suForm" novalidate>${signupForm()}</form></div>
-    ${(() => { const m = person('maya'); return `<div class="auth2-side"><p>Students join live webinars with people who took <span class="hl-y">real routes.</span></p>
-      <figure class="su-m"><img src="img/${m.id}.jpg" alt="" draggable="false"><figcaption><b>${esc(m.name)}</b><small>${esc(m.job)}</small>
+    ${(() => { const m = person('maya') || PEOPLE.find((p) => p.img) || PEOPLE[0]; return `<div class="auth2-side"><p>Students join live webinars with people who took <span class="hl-y">real routes.</span></p>
+      <figure class="su-m"><img src="${photo(m.id)}" alt="" draggable="false"><figcaption><b>${esc(m.name)}</b><small>${esc(m.job)}</small>
         <span class="su-route">${m.route.map((r) => r.set ? `<mark><span class="sr">Setback: </span>${esc(r.t)}</mark>` : esc(r.t)).join(' <i aria-hidden="true">/</i> ')}</span></figcaption></figure></div>`; })()}
   </div></section>`;
 
@@ -1054,5 +1064,6 @@
   const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-  go();
+  // Real content first when it comes in time (content.js), otherwise the samples.
+  Promise.resolve(window.UNSH_CONTENT).then(() => go(), () => go());
 }
