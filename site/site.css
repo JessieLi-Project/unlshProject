@@ -468,7 +468,7 @@ a { text-underline-offset: .18em; text-decoration-thickness: 1px; }
 .wb-search input { width: 100%; min-height: 44px; height: 44px; padding: 0 16px 0 44px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 35%, var(--paper)); background: var(--paper); color: var(--ink); font: 400 16px var(--text); -webkit-appearance: none; appearance: none; }
 .wb-search input::-webkit-search-decoration { -webkit-appearance: none; }
 .wb { padding-bottom: clamp(64px, 8vw, 104px); }
-.wbar { position: sticky; top: 69px; z-index: 5; display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 4px; margin-inline: -4px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; background: color-mix(in srgb, var(--paper) 92%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.wbar { position: sticky; top: 69px; z-index: 5; display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 4px; margin-inline: -4px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; background: var(--paper); border-bottom: 1px solid var(--line); }
 .wbar::-webkit-scrollbar { display: none; }
 .wbar .filters { flex: none; flex-wrap: nowrap; margin: 0; gap: 6px; }
 .wbar .chip, .wbar-end, .wbar .chip-select { flex: none; white-space: nowrap; }

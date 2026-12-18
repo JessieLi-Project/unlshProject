@@ -105,7 +105,7 @@ p { margin: 0; }
 .mark span { color: var(--brand); }
 
 /* Navigation */
-.nav { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 88%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--line); }
+.nav { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1px solid var(--line); }
 .nav.scrolled { box-shadow: 0 1px 12px rgba(11, 26, 51, .06); }
 .nav > .wrap { display: flex; align-items: center; gap: 48px; min-height: 68px; }
 .nav-links { display: flex; gap: 28px; margin-right: auto; font-size: 15px; font-weight: 600; }
