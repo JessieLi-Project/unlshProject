@@ -83,6 +83,25 @@ var YS_SECTIONS = [
   ] },
 ];
 
+/* How each section is split into short pages: a page is one topic, one screen. [title (when not the first question), keys]. */
+var YS_PAGES = [
+  [{ t: 'About your work', k: ['Full name', 'Job title', 'Organisation', 'Industry', 'Years of experience'] },
+    { t: 'Where you live', k: ['Country and city', 'Country of origin', 'Languages'] },
+    { t: 'Your studies', k: ['Education', 'University or college', 'Field of study'] },
+    { t: 'Your expertise', k: ['Expertise', 'Past industries', 'Explain to a 15-year-old'] }],
+  [{ k: ['Road', 'Road, other'] }, { k: ['Road, deeper'] }],
+  [{ k: ['Plot twists', 'Plot twists, other'] }, { k: ['Plot twists, deeper', 'Consent: plot twists used for matching'] }],
+  [{ k: ['What makes you, you', 'What makes you, you: more'] }],
+  [{ k: ['Inner compass', 'Inner compass: more'] }],
+  [{ k: ['Superpowers'] }, { k: ['One skill or mindset'] }],
+  [{ k: ['Vibe'] }, { t: 'Your mentoring style', sub: 'Move each one towards what sounds like you.', k: ['Structured to flexible', 'Direct to gentle', 'Practical to reflective', 'Goals to exploring', 'Advice to questions', 'Formal to casual'] }],
+  [{ k: ['Ideal student', 'Student stage'] }, { k: ['Outside my field'] }, { k: ['Different backgrounds'] }, { t: 'Topics and qualities', k: ['Topics to avoid', 'Qualities in a mentee'] }],
+  [{ k: ['Mentoring languages'] }, { k: ['Format'] }, { k: ['Session length'] },
+    { t: 'When you’re free', k: ['Frequency', 'Days and times', 'Time zone'] },
+    { t: 'How long and how many', k: ['Duration', 'Number of students', 'One-to-one or group'] },
+    { t: 'Staying in touch', k: ['Communication channels', 'Contact between sessions', 'Start date'] }],
+];
+
 const StoryView = (h) => {
   const { esc, ic, fld } = h;
   const KEY = 'unsh-your-story';
@@ -97,6 +116,16 @@ const StoryView = (h) => {
   const optsOf = (f) => f.opts || f.groups.flatMap((g) => g[1]);
   const idOf = (k) => `ys${ALL.findIndex((f) => f.k === k)}`;
   const opt = '<span class="ys-opt">(optional)</span>';
+  const pagesOf = (i) => YS_PAGES[i - 1] || [];
+  const pageFields = (i, p) => ((pagesOf(i)[p] || { k: [] }).k).map((k) => byKey[k]);
+  const lastPage = (i) => pagesOf(i).length - 1;
+  // A page with one question that has a few fixed answers: tap one and it moves on.
+  const isTap = (fs) => fs.length === 1 && fs[0].type === 'one';
+  // Time left, in step with the welcome's "10 to 12 minutes": each kind of question weighs what it takes to answer.
+  const WEIGH = { text: 15, long: 45, int: 8, date: 10, many: 30, one: 4, scale: 5, bool: 3 };
+  const PAGE_LIST = YS_PAGES.flatMap((ps, s) => ps.map((pg, p) => ({ i: s + 1, p, w: pg.k.reduce((n, k) => n + WEIGH[byKey[k].type], 0) })));
+  const TOTAL_W = PAGE_LIST.reduce((n, x) => n + x.w, 0);
+  const minsLeft = () => { const at = PAGE_LIST.findIndex((x) => x.i === ys.i && x.p === ys.p); const w = PAGE_LIST.slice(Math.max(at, 0)).reduce((n, x) => n + x.w, 0); return Math.max(1, Math.round((11 * w) / TOTAL_W)); };
 
   const uuid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID()
     : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = (crypto.getRandomValues(new Uint8Array(1))[0] & 15); return (c === 'x' ? r : (r & 3) | 8).toString(16); }));
@@ -109,28 +138,28 @@ const StoryView = (h) => {
       return name ? `${name.replace(/_/g, ' ')} (${utc})` : utc;
     } catch (e) { return ''; }
   };
-  const fresh = () => ({ i: 0, resume: 1, a: {}, id: uuid(), startedAt: 0, back: false, err: '', bad: [], sending: false, server: {} });
+  const fresh = () => ({ i: 0, p: 0, resume: 1, resumeP: 0, a: {}, id: uuid(), startedAt: 0, back: false, err: '', bad: [], sending: false, server: {} });
   // Kept on this device so a refresh or a closed tab loses nothing; cleared once sent.
   const load = () => {
     try {
       const d = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (d && d.a && typeof d.a === 'object') return { ...fresh(), a: d.a, id: d.id || uuid(), startedAt: d.startedAt || 0, resume: Math.min(Math.max(Number(d.i) || 1, 1), REVIEW) };
+      if (d && d.a && typeof d.a === 'object') return { ...fresh(), a: d.a, id: d.id || uuid(), startedAt: d.startedAt || 0, resume: Math.min(Math.max(Number(d.i) || 1, 1), REVIEW), resumeP: Math.max(Number(d.p) || 0, 0) };
     } catch (e) { /* storage blocked or broken: start fresh */ }
     return fresh();
   };
-  const save = () => { if (ys.i >= 1 && ys.i <= REVIEW) ys.resume = ys.i; try { localStorage.setItem(KEY, JSON.stringify({ a: ys.a, id: ys.id, startedAt: ys.startedAt, i: ys.resume })); } catch (e) { /* kept for this visit only */ } };
+  const save = () => { if (ys.i >= 1 && ys.i <= REVIEW) { ys.resume = ys.i; ys.resumeP = ys.i <= COUNT ? ys.p : 0; } try { localStorage.setItem(KEY, JSON.stringify({ a: ys.a, id: ys.id, startedAt: ys.startedAt, i: ys.resume, p: ys.resumeP })); } catch (e) { /* kept for this visit only */ } };
   const forget = () => { try { localStorage.removeItem(KEY); } catch (e) { /* nothing to clear */ } };
   let ys = load();
   const started = () => Object.keys(ys.a).length > 0;
 
   /* ---------- Drawing ---------- */
-  const label = (f) => `${esc(f.label)}${f.req ? '' : ` ${opt}`}`;
+  const label = (f) => (f.asTitle ? `<span class="sr">${esc(f.label)}</span>` : `${esc(f.label)}${f.req ? '' : ` ${opt}`}`);
   const fieldHtml = (f) => {
     const id = idOf(f.k);
     const hidden = f.showIf && !(ys.a[f.showIf[0]] || []).includes(f.showIf[1]);
     const wrap = (html) => `<div class="ys-f" data-k="${esc(f.k)}"${hidden ? ' hidden' : ''}>${html}</div>`;
     if (f.type === 'text') return wrap(fld(id, label(f), 'text', `maxlength="${LINE}" autocomplete="${f.ac || 'off'}"`, f.hint ? esc(f.hint) : ''));
-    if (f.type === 'long') return wrap(fld(id, label(f), 'textarea', `maxlength="${LONG}" rows="3"`, f.hint ? esc(f.hint) : ''));
+    if (f.type === 'long') return wrap(fld(id, label(f), 'textarea', `maxlength="${LONG}" rows="2"`, f.hint ? esc(f.hint) : ''));
     if (f.type === 'int') return wrap(fld(id, label(f), 'number', `inputmode="numeric" min="${f.min}" max="${f.max}" step="1"`));
     if (f.type === 'date') return wrap(fld(id, label(f), 'date', ''));
     if (f.type === 'bool') {
@@ -142,6 +171,9 @@ const StoryView = (h) => {
         <div class="ys-ends" aria-hidden="true"><span>${esc(f.ends[0])}</span><span>${esc(f.ends[1])}</span></div></div>`);
     }
     const lim = f.max ? `Up to ${f.max === 5 ? 'five' : 'three'}` : '';
+    if (f.type === 'one' && f.tap) {
+      return wrap(`<fieldset class="fld ys-tap" id="${id}" aria-describedby="${id}-e"><legend class="sr">${esc(f.label)}</legend><div class="opts">${f.opts.map((o, k) => `<button class="opt" type="button" data-v="${esc(o)}" aria-pressed="false"><span>${esc(o)}</span><span class="rd" aria-hidden="true"></span></button>`).join('')}</div><p class="err" id="${id}-e" role="alert"></p></fieldset>`);
+    }
     if (f.type === 'one') {
       return wrap(`<fieldset class="fld" id="${id}" aria-describedby="${id}-e"><legend>${label(f)}</legend><div class="ys-radios">${f.opts.map((o) => `<label class="tick ys-radio"><input type="radio" name="${id}" value="${esc(o)}"><span>${esc(o)}</span><span class="rd" aria-hidden="true"></span></label>`).join('')}</div><p class="err" id="${id}-e" role="alert"></p></fieldset>`);
     }
@@ -151,11 +183,15 @@ const StoryView = (h) => {
       ? f.groups.map(([g, os]) => `<p class="ys-group">${esc(g)}</p><div class="ticks-grid">${os.map(tick).join('')}</div>`).join('')
       : `<div class="ticks-grid">${f.opts.map(tick).join('')}</div>`;
     return wrap(`<fieldset class="fld ys-many" id="${id}" data-max="${f.max || 0}" aria-describedby="${id}-c ${id}-e"><legend>${label(f)}</legend>
-      ${f.sub ? `<small>${esc(f.sub)}</small>` : ''}${grid}<p class="ys-count num" id="${id}-c" aria-live="polite">${lim}</p><p class="err" id="${id}-e" role="alert"></p></fieldset>`);
+      ${f.sub ? `<small>${esc(f.sub)}</small>` : ''}${grid}${f.max ? '' : `<p class="ys-count num" id="${id}-c" aria-live="polite">${lim}</p>`}<p class="err" id="${id}-e" role="alert"></p></fieldset>`);
   };
 
   const top = (back) => `<div class="auth-top mf-top"><a class="mark" href="#home" aria-label="UN/SH home">UN<span>/</span>SH</a><a class="link back" href="#${esc(back)}">${ic('close')}Exit</a></div>`;
-  const dots = () => `<div class="mf-route" id="ysRoute" aria-hidden="true" style="--p:${ys.i > COUNT ? 1 : Math.max(ys.i - 1, 0) / (COUNT - 1)}">${YS_SECTIONS.map((s, k) => `<i class="${k + 1 < ys.i || ys.i > COUNT ? 'is-done' : k + 1 === ys.i ? 'is-now' : ''}"></i>`).join('')}</div>`;
+  // Dots evenly spaced, one per section; the line moves a step on every page, and after the last dot it runs on to the end (the check page).
+  const atPage = () => (ys.i > COUNT ? 1 : (ys.i - 1 + ys.p / (lastPage(ys.i) + 1)) / COUNT);
+  const DOT_AT = YS_SECTIONS.map((_, k) => k / COUNT);
+  let shownP = 0; // where the line was, so it can grow from there
+  const dots = () => `<div class="mf-route ys-route" id="ysRoute" aria-hidden="true" style="--p:${shownP.toFixed(4)}">${YS_SECTIONS.map((s, k) => `<i style="--x:${DOT_AT[k].toFixed(4)}" class="${k + 1 < ys.i || ys.i > COUNT ? 'is-done' : k + 1 === ys.i ? 'is-now' : ''}"></i>`).join('')}</div>`;
 
   const welcome = () => `<div class="ys-hero">
       <p class="mf-kicker">For mentors</p>
@@ -167,13 +203,31 @@ const StoryView = (h) => {
     : `<button class="btn btn-primary mf-go" type="button" id="ysGo">Start ${ic('arrow')}</button>`}</div>
       <p class="ys-small">Your answers go to the UN/SH team, who use them to match you with students.</p></div>`;
 
+  // The fields on the current page, with the page's own title: a page without one is titled by its first question.
+  const onPage = () => {
+    const pg = pagesOf(ys.i)[ys.p];
+    const fs = pageFields(ys.i, ys.p).map((f) => ({ ...f }));
+    if (!pg.t) fs[0].asTitle = true;
+    if (isTap(fs)) fs[0].tap = true;
+    return { title: pg.t || fs[0].label, fs, opt: !pg.t && !fs[0].req };
+  };
   const section = () => {
     const s = YS_SECTIONS[ys.i - 1];
-    return `<div class="mf-bar"><button class="mf-back" type="button" id="ysBack">${ic('left')}Back</button><span class="num">Section ${ys.i} of ${COUNT}</span></div>
+    const { title, fs, opt: optional } = onPage();
+    const n = lastPage(ys.i) + 1;
+    const tap = isTap(fs);
+    const max = fs.find((f) => f.type === 'many' && f.max);
+    const answered = tap && filled(fs[0].k);
+    const go = ys.back ? 'Back to your answers' : tap && !answered && !fs[0].req ? 'Skip' : ys.i === COUNT && ys.p === n - 1 ? 'Check your answers' : 'Continue';
+    const pg = pagesOf(ys.i)[ys.p];
+    const parts = ys.p === 0 && s.sub ? [s.sub] : [];
+    if (optional && !/optional/i.test(parts.join(' '))) parts.push(parts.length ? 'Optional.' : 'Optional');
+    const sub = pg.sub || parts.join(' ');
+    return `<div class="mf-bar"><button class="mf-back" type="button" id="ysBack">${ic('left')}Back</button><span class="ys-where"><span class="ys-left" id="ysLeft">About ${minsLeft()} min left</span><span class="num">${ys.i} of ${COUNT}</span></span></div>
       ${dots()}
-      <div class="q-in"><div class="ys-head"><p class="ys-n num" aria-hidden="true">${s.n}</p><h1 id="qtext" tabindex="-1"><span class="sr">Section ${ys.i} of ${COUNT}: </span>${esc(s.t)}</h1>${s.sub ? `<p class="q-sub">${esc(s.sub)}</p>` : ''}</div>
-      <div class="form ys-form">${s.f.map(fieldHtml).join('')}</div>
-      <div class="mf-act"><button class="btn btn-primary mf-go" type="button" id="ysNext">${ys.back ? 'Back to your answers' : ys.i === COUNT ? 'Check your answers' : 'Continue'}</button></div><span class="mf-end" aria-hidden="true"></span></div>`;
+      <div class="q-in"><div class="ys-head q-head"><p class="ys-kick">${esc(s.t)}${n > 1 ? ` · ${ys.p + 1} of ${n}` : ''}</p><h1 id="qtext" tabindex="-1"><span class="sr">Section ${ys.i} of ${COUNT}${n > 1 ? `, page ${ys.p + 1} of ${n}` : ''}: </span>${esc(title)}</h1>${sub ? `<p class="q-sub">${esc(sub)}</p>` : ''}</div>
+      <div class="form ys-form">${fs.map(fieldHtml).join('')}</div>
+      <div class="mf-act">${max ? '<p class="err ys-limit" id="ysLimit" role="alert"></p>' : ''}<div class="ys-go">${max ? `<p class="ys-count num" id="${idOf(max.k)}-c" aria-live="polite"></p>` : ''}<button class="btn ${go === 'Skip' ? 'btn-quiet' : 'btn-primary'} mf-go" type="button" id="ysNext"${tap && fs[0].req && !answered && !ys.back ? ' hidden' : ''}>${go}</button></div>${ys.back && ys.p < n - 1 ? '<button class="link-btn" type="button" id="ysMore">Next page</button>' : ''}</div><span class="mf-end" aria-hidden="true"></span></div>`;
   };
 
   // A short line per section for the check page.
@@ -207,9 +261,8 @@ const StoryView = (h) => {
   const box = () => document.getElementById('ysBox');
   // Put saved answers back into the fields on screen.
   const fillIn = () => {
-    const s = YS_SECTIONS[ys.i - 1];
-    if (!s) return;
-    s.f.forEach((f) => {
+    if (ys.i < 1 || ys.i > COUNT) return;
+    pageFields(ys.i, ys.p).forEach((f) => {
       const id = idOf(f.k);
       const v = ys.a[f.k];
       if (f.type === 'many') {
@@ -217,6 +270,7 @@ const StoryView = (h) => {
         countMany(f);
       } else if (f.type === 'one') {
         document.querySelectorAll(`#${id} input`).forEach((r) => { r.checked = r.value === v; });
+        document.querySelectorAll(`#${id} .opt`).forEach((b) => { const on = b.dataset.v === v; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); });
       } else if (f.type === 'bool') {
         document.getElementById(id).checked = v === true;
       } else if (f.type === 'scale') {
@@ -226,6 +280,8 @@ const StoryView = (h) => {
       } else {
         const el = document.getElementById(id);
         if (f.k === 'Time zone' && v === undefined) { ys.a[f.k] = myZone(); }
+        // Never ask twice: the languages you mentor in start as the languages you speak.
+        if (f.k === 'Mentoring languages' && v === undefined && filled('Languages')) { ys.a[f.k] = ys.a.Languages; }
         el.value = ys.a[f.k] ?? '';
         if (f.type === 'long') grow(el);
       }
@@ -239,13 +295,12 @@ const StoryView = (h) => {
   const countMany = (f) => {
     const n = (ys.a[f.k] || []).length;
     const c = document.getElementById(`${idOf(f.k)}-c`);
-    if (c && f.max) c.textContent = `${n} of ${f.max === 5 ? 'five' : 'three'} picked`;
+    if (c && f.max) c.textContent = `${n} of ${f.max} picked`;
   };
   // Read what is on screen into the answers.
   const readIn = () => {
-    const s = YS_SECTIONS[ys.i - 1];
-    if (!s) return;
-    s.f.forEach((f) => {
+    if (ys.i < 1 || ys.i > COUNT) return;
+    pageFields(ys.i, ys.p).forEach((f) => {
       const el = document.getElementById(idOf(f.k));
       if (!el || f.type === 'many' || f.type === 'one') return;
       if (f.type === 'bool') ys.a[f.k] = el.checked;
@@ -289,10 +344,11 @@ const StoryView = (h) => {
   };
   const plotShared = () => ['Plot twists', 'Plot twists, deeper'].some(filled) || ((ys.a['Plot twists'] || []).includes('Other') && filled('Plot twists, other'));
   const checkSection = (n) => YS_SECTIONS[n - 1].f.every((f) => !problem(f));
+  // The first page of a section with something to fix (the first page when all is well).
+  const badPage = (n) => Math.max(0, pagesOf(n).findIndex((pg) => pg.k.some((k) => problem(byKey[k]))));
   const showErrors = () => {
-    const s = YS_SECTIONS[ys.i - 1];
     let first = null;
-    s.f.forEach((f) => { const msg = problem(f); setErr(idOf(f.k), msg); if (msg && !first) first = f; });
+    pageFields(ys.i, ys.p).forEach((f) => { const msg = problem(f); setErr(idOf(f.k), msg); if (msg && !first) first = f; });
     if (first) {
       const el = document.getElementById(idOf(first.k));
       const target = el.tagName === 'FIELDSET' ? el.querySelector('button, input') : el;
@@ -326,17 +382,48 @@ const StoryView = (h) => {
     const b = box();
     if (!b) return;
     b.innerHTML = body();
-    b.dataset.step = ys.i === 0 ? 'welcome' : ys.i <= COUNT ? `s${ys.i}` : ys.i === REVIEW ? 'review' : 'done';
+    b.dataset.step = ys.i === 0 ? 'welcome' : ys.i <= COUNT ? `s${ys.i}p${ys.p + 1}` : ys.i === REVIEW ? 'review' : 'done';
     fillIn();
+    const route = document.getElementById('ysRoute');
+    const to = atPage();
+    if (route) requestAnimationFrame(() => requestAnimationFrame(() => route.style.setProperty('--p', to.toFixed(4))));
+    shownP = to;
     h.watchBar(b.querySelector('.mf-end'));
     if (focus) { h.jumpTo(0); const q = document.getElementById('qtext'); if (q) q.focus({ preventScroll: true }); }
   };
-  const goTo = (i) => { readIn(); ys.i = i; save(); draw(); };
+  const goTo = (i, p = 0) => { readIn(); ys.i = i; ys.p = p; save(); draw(); };
   const next = () => {
     readIn();
     if (!showErrors()) return;
-    if (ys.back || ys.i === COUNT) { ys.back = false; goTo(REVIEW); return; }
-    goTo(ys.i + 1);
+    if (ys.back) { ys.back = false; goTo(REVIEW); return; }
+    if (ys.p < lastPage(ys.i)) { goTo(ys.i, ys.p + 1); return; }
+    if (ys.i === COUNT) { goTo(REVIEW); return; }
+    goTo(ys.i + 1, 0);
+  };
+  const back = () => {
+    if (ys.i === REVIEW) { goTo(COUNT, lastPage(COUNT)); return; }
+    // Changing a section from the check page: Back moves within it, and from its first page returns to the check page.
+    if (ys.back) { readIn(); if (ys.p > 0) goTo(ys.i, ys.p - 1); else { ys.back = false; goTo(REVIEW); } return; }
+    readIn();
+    if (ys.p > 0) { goTo(ys.i, ys.p - 1); return; }
+    if (ys.i > 1) { goTo(ys.i - 1, lastPage(ys.i - 1)); return; }
+    goTo(0);
+  };
+  // Tap one answer: it is marked, then the next page opens by itself.
+  let tapping = 0;
+  let drawnAt = 0;
+  const tapOne = (btn) => {
+    // One tap per page: a second tap while moving on, or one landing just after the next page opened by a tap, is ignored.
+    if (tapping || Date.now() - drawnAt < 400) return;
+    const fs = btn.closest('fieldset');
+    const f = ALL[Number(fs.id.slice(2))];
+    ys.a[f.k] = btn.dataset.v;
+    delete ys.server[f.k];
+    setErr(fs.id, '');
+    fs.querySelectorAll('.opt').forEach((x) => { const on = x === btn; x.setAttribute('aria-pressed', String(on)); x.classList.toggle('on', on); });
+    save();
+    const go = () => { tapping = 0; if (document.body.contains(btn)) { next(); drawnAt = Date.now(); } }; // left the page meanwhile: stay put
+    tapping = setTimeout(go, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
   };
 
   const send = async () => {
@@ -347,7 +434,7 @@ const StoryView = (h) => {
     document.getElementById('ysOk-e').textContent = '';
     // Every section must pass its checks before sending; the first one that does not opens.
     const bad = YS_SECTIONS.map((s, k) => k + 1).filter((n) => !checkSection(n));
-    if (bad.length) { ys.i = bad[0]; ys.back = true; save(); draw(); showErrors(); return; }
+    if (bad.length) { ys.i = bad[0]; ys.p = badPage(bad[0]); ys.back = true; save(); draw(); showErrors(); return; }
     ys.sending = true; ys.err = ''; ys.bad = [];
     const btn = document.getElementById('ysSend');
     btn.disabled = true; btn.textContent = 'Sending…';
@@ -396,13 +483,16 @@ const StoryView = (h) => {
     const b = box();
     b.addEventListener('click', (e) => {
       const t = e.target;
-      if (t.closest('#ysGo')) { if (!ys.startedAt) ys.startedAt = Date.now(); goTo(started() ? ys.resume : 1); return; }
+      if (t.closest('#ysGo')) { if (!ys.startedAt) ys.startedAt = Date.now(); if (started()) goTo(ys.resume, ys.resume <= COUNT ? Math.min(ys.resumeP, lastPage(ys.resume)) : 0); else goTo(1); return; }
       if (t.closest('#ysReset')) { forget(); ys = fresh(); draw(); return; }
-      if (t.closest('#ysBack')) { if (ys.i === REVIEW) { goTo(COUNT); return; } readIn(); ys.back = false; goTo(ys.i - 1); return; }
-      if (t.closest('#ysNext')) { next(); return; }
+      if (t.closest('#ysBack')) { clearTimeout(tapping); tapping = 0; back(); return; }
+      if (t.closest('#ysNext')) { clearTimeout(tapping); tapping = 0; next(); return; }
+      if (t.closest('#ysMore')) { readIn(); if (showErrors()) goTo(ys.i, ys.p + 1); return; }
+      const op = t.closest('.ys-tap .opt');
+      if (op) { tapOne(op); return; }
       if (t.closest('#ysSend')) { send(); return; }
       const ed = t.closest('[data-edit]');
-      if (ed) { ys.back = true; ys.err = ''; goTo(Number(ed.dataset.edit)); if (ys.bad.includes(ys.i)) showErrors(); return; }
+      if (ed) { const n = Number(ed.dataset.edit); ys.back = true; ys.err = ''; goTo(n, badPage(n)); if (ys.bad.includes(ys.i)) showErrors(); return; }
       const tk = t.closest('.ys-many .tick');
       if (tk) {
         const fs = tk.closest('fieldset');
@@ -412,11 +502,12 @@ const StoryView = (h) => {
         if (list.includes(v)) list = list.filter((x) => x !== v);
         else if (f.alone && v === f.alone) list = [v];
         else {
-          if (f.max && list.length >= f.max) { setErr(fs.id, `You can pick up to ${f.max === 5 ? 'five' : 'three'}. Untick one to choose another.`); return; }
+          if (f.max && list.length >= f.max) { const lim = document.getElementById('ysLimit'); if (lim) lim.textContent = `You can pick up to ${f.max}. Untick one to choose another.`; setErr(fs.id, `You can pick up to ${f.max === 5 ? 'five' : 'three'}. Untick one to choose another.`); return; }
           list = [...list.filter((x) => x !== f.alone), v];
         }
         ys.a[f.k] = list;
         delete ys.server[f.k];
+        { const lim = document.getElementById('ysLimit'); if (lim) lim.textContent = ''; }
         fs.querySelectorAll('.tick').forEach((x) => x.setAttribute('aria-pressed', String(list.includes(x.dataset.v))));
         countMany(f);
         if (!problem(f)) setErr(fs.id, '');
