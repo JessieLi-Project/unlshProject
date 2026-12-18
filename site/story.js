@@ -13,7 +13,7 @@ var YS_SECTIONS = [
     { k: 'Country of origin', type: 'text', label: 'Country of origin', ui: 'pick', list: 'countries' },
     { k: 'Languages', type: 'text', req: true, label: 'Languages you speak', ui: 'picks', list: 'languages', create: true, sugg: true, need: 'Choose at least one language.' },
     { k: 'Years of experience', type: 'int', min: 0, max: 70, label: 'Years of professional experience' },
-    { k: 'Education', type: 'text', label: 'Educational background', ui: 'select', opts: ['Secondary school', 'Diploma or vocational', 'Bachelor’s degree', 'Master’s degree', 'Doctorate (PhD)', 'Professional qualification', 'Other'] },
+    { k: 'Education', type: 'text', label: 'Educational background', ui: 'select', opts: ['Secondary school', 'Diploma or vocational', 'Bachelor’s degree', 'Master’s degree', 'Doctorate (PhD)', 'Professional qualification', 'Other'], otherBox: 'Which other?' },
     { k: 'University or college', type: 'text', label: 'University or college' },
     { k: 'Field of study', type: 'text', label: 'Field of study' },
     { k: 'Expertise', type: 'long', req: true, label: 'Your areas of professional expertise' },
@@ -258,12 +258,12 @@ const StoryView = (h) => {
     const choose = '<option value="">Choose one</option>';
     const optHtml = (o) => `<option value="${esc(o.v)}"${o.also ? ` data-also="${esc(o.also)}"` : ''}>${esc(o.t)}</option>`;
     if (k === 'select') {
-      return wrap(`<div class="fld"><label for="${id}">${label(f)}</label><select id="${id}" aria-describedby="${id}-e">${choose}${f.opts.map((o) => `<option>${esc(o)}</option>`).join('')}</select><p class="err" id="${id}-e" role="alert"></p></div>`);
+      return wrap(`<div class="fld"><label for="${id}">${label(f)}</label><select id="${id}" aria-describedby="${id}-e">${choose}${f.opts.map((o) => `<option>${esc(o)}</option>`).join('')}</select>${f.otherBox ? `<div class="fld ys-otherf" hidden><label for="${id}-o" class="f-sub">${esc(f.otherBox)}</label><input id="${id}-o" class="ys-other" type="text" maxlength="60"></div>` : ''}<p class="err" id="${id}-e" role="alert"></p></div>`);
     }
     if (k === 'pick' || k === 'picks') {
       const many = k === 'picks';
       const old = many && v && keepWhole(f, v);
-      return wrap(`<div class="fld ys-pickf"><label for="${id}">${label(f)}</label>${old ? was(v) : ''}<select id="${id}" class="ys-pick" data-pick="${many ? 'many' : 'one'}"${many ? ' multiple' : ''}${old ? ' data-keep="1"' : ''} aria-describedby="${id}-e">${many ? '' : choose}${listOf(f).map(optHtml).join('')}</select>${f.sugg ? `<div class="ys-sugg" id="${id}-s" role="group" aria-label="Suggestions"></div>` : ''}<p class="err" id="${id}-e" role="alert"></p></div>`);
+      return wrap(`<div class="fld ys-pickf"><label for="${id}">${label(f)}</label>${old ? was(v) : ''}<select id="${id}" class="ys-pick" data-pick="${many ? 'many' : 'one'}"${many ? ' multiple' : ''}${old ? ' data-keep="1"' : ''} aria-describedby="${id}-e">${many ? '' : choose}${listOf(f).map(optHtml).join('')}</select><p class="err" id="${id}-e" role="alert"></p>${f.sugg ? `<div class="ys-sugg" id="${id}-s" role="group" aria-label="Suggestions"></div>` : ''}</div>`);
     }
     if (k === 'place') {
       return wrap(`<fieldset class="fld ys-place" id="${id}" aria-describedby="${id}-e"><legend>${label(f)}</legend><div class="ys-two">
@@ -292,7 +292,7 @@ const StoryView = (h) => {
       ? f.groups.map(([g, os]) => `<p class="ys-group">${esc(g)}</p><div class="ticks-grid">${os.map(tick).join('')}</div>`).join('')
       : `<div class="ticks-grid">${f.opts.map(tick).join('')}</div>`;
     return wrap(`<fieldset class="fld ys-many" id="${id}" data-max="${f.max || 0}" aria-describedby="${id}-c ${id}-e"><legend>${label(f)}</legend>
-      ${f.sub ? `<small>${esc(f.sub)}</small>` : ''}${oldMany}${grid}${f.otherBox ? `<div class="fld ys-otherf" hidden><label for="${id}-o" class="f-sub">${esc(f.otherBox)}</label><input id="${id}-o" class="ys-other" type="text" maxlength="60"></div>` : ''}${f.max ? '' : `<p class="ys-count num" id="${id}-c" aria-live="polite">${lim}</p>`}<p class="err" id="${id}-e" role="alert"></p></fieldset>`);
+      ${f.sub ? `<small>${esc(f.sub)}</small>` : ''}${oldMany}<p class="err" id="${id}-e" role="alert"></p>${grid}${f.otherBox ? `<div class="fld ys-otherf" hidden><label for="${id}-o" class="f-sub">${esc(f.otherBox)}</label><input id="${id}-o" class="ys-other" type="text" maxlength="60"></div>` : ''}${f.max ? '' : `<p class="ys-count num" id="${id}-c" aria-live="polite">${lim}</p>`}</fieldset>`);
   };
 
   const top = (back) => `<div class="auth-top mf-top"><a class="mark" href="#home" aria-label="UN/SH home">UN<span>/</span>SH</a><a class="link back" href="#${esc(back)}">${ic('close')}Exit</a></div>`;
@@ -389,7 +389,8 @@ const StoryView = (h) => {
       } else if (k === 'select' || k === 'pick' || k === 'picks' || k === 'place') {
         const [city, country] = k === 'place' ? splitPlace(v) : ['', ''];
         const el = document.getElementById(k === 'place' ? `${id}-c` : id);
-        const want = k === 'picks' ? (el.dataset.keep ? [] : splitList(v)) : k === 'place' ? (country ? [country] : []) : v ? [String(v)] : [];
+        const otherOf = k === 'select' && f.otherBox && /^Other(: |$)/.test(v || '') ? String(v).replace(/^Other:? ?/, '') : null;
+        const want = k === 'picks' ? (el.dataset.keep ? [] : splitList(v)) : k === 'place' ? (country ? [country] : []) : otherOf !== null ? ['Other'] : v ? [String(v)] : [];
         const list = k === 'select' ? f.opts.map((o) => ({ v: o })) : listOf(f);
         // An answer typed before the list existed stays, as its own option.
         const vals = want.map((w) => { const hit = k === 'select' ? list.find((o) => o.v === w) : findOpt(f, list, w); if (hit) return hit.v; const o = document.createElement('option'); o.value = w; o.textContent = w; el.appendChild(o); return w; });
@@ -397,6 +398,7 @@ const StoryView = (h) => {
         if (k === 'pick' && vals[0] && vals[0] !== v) ys.a[f.k] = vals[0]; // a time zone saved in another season gets today's offset
         if (k === 'picks') el.dataset.order = JSON.stringify(vals);
         if (k === 'place') document.getElementById(`${id}-t`).value = city;
+        if (k === 'select' && f.otherBox) { const o = document.getElementById(`${id}-o`); o.value = otherOf || ''; o.parentElement.hidden = el.value !== 'Other'; }
       } else if (k === 'one') {
         document.querySelectorAll(`#${id} input`).forEach((r) => { r.checked = r.value === v; });
         document.querySelectorAll(`#${id} .opt`).forEach((b) => { const on = b.dataset.v === v; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); });
@@ -447,6 +449,7 @@ const StoryView = (h) => {
         ys.a[f.k] = vals.join(', ');
         return;
       }
+      if (k === 'select' && f.otherBox && el.value === 'Other') { const x = cleanBit(document.getElementById(`${id}-o`).value); ys.a[f.k] = x ? `Other: ${x}` : 'Other'; return; }
       if (f.type === 'bool') ys.a[f.k] = el.checked;
       else if (f.type === 'scale') ys.a[f.k] = Number(el.value);
       else ys.a[f.k] = el.value;
@@ -512,7 +515,7 @@ const StoryView = (h) => {
       let target;
       if (kind(first) === 'place') { const c = document.getElementById(`${id}-c`); target = focusOf(c.value ? document.getElementById(`${id}-t`) : c); }
       else target = el.tagName === 'FIELDSET' ? el.querySelector('button, input') : focusOf(el);
-      el.closest('.ys-f').scrollIntoView({ block: 'center', behavior: 'instant' });
+      { const fb = el.closest('.ys-f'); fb.scrollIntoView({ block: fb.offsetHeight > window.innerHeight * 0.55 ? 'start' : 'center', behavior: 'instant' }); } // a tall list starts at the top, with its message
       if (target) target.focus({ preventScroll: true });
     }
     return !first;
@@ -564,7 +567,7 @@ const StoryView = (h) => {
       const sel = sb.parentElement.querySelector('select.ys-pick');
       const chosen = sel.tomselect ? sel.tomselect.getValue() : [...sel.selectedOptions].map((o) => o.value);
       const dev = [...(navigator.languages || [navigator.language || ''])].map((c) => (window.YS_LANG_CODE || {})[String(c).toLowerCase().split('-')[0]]).filter(Boolean);
-      const list = [...new Set([...dev, ...SUGG])].filter((x) => !chosen.includes(x)).slice(0, 4);
+      const list = [...new Set([...dev, ...SUGG])].filter((x) => !chosen.includes(x)).slice(0, 3); // three fit two rows on a phone
       sb.innerHTML = list.length ? `<span aria-hidden="true">Suggestions</span>${list.map((x) => `<button type="button" data-v="${esc(x)}" aria-label="Add ${esc(x)}"><span aria-hidden="true">+</span> ${esc(x)}</button>`).join('')}` : '';
     });
   };
@@ -576,6 +579,80 @@ const StoryView = (h) => {
     if ((bar ? bar.getBoundingClientRect().top : window.innerHeight) - r.bottom >= 240) return;
     document.body.classList.add('ys-listing');
     window.scrollBy({ top: r.top - 84, behavior: 'instant' });
+  };
+  // Search order: a word that is exactly what you typed ("UK"), then names starting with it, then a word inside starting
+  // with it ("ch" finds Mandarin Chinese), then anywhere; ties keep the list's own order (cities biggest first). Accents ignored.
+  const plain = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const rankBy = (search) => {
+    const q = plain(search).trim();
+    return (item) => {
+      if (!q) return 1;
+      let best = 0;
+      [item.text, item.also].forEach((v) => {
+        const t = plain(v);
+        const i = t.indexOf(q);
+        if (i < 0) return;
+        const word = new RegExp(`(^|[\\s(/-])${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[\\s)/-])`).test(t);
+        const s = word ? 4 : i === 0 ? 3 : /[\s(/-]/.test(t[i - 1]) ? 2 : 1;
+        if (s > best) best = s;
+      });
+      return best;
+    };
+  };
+  const SORT = [{ field: '$score', direction: 'desc' }, { field: '$order', direction: 'asc' }];
+  // City: once a country is chosen, a search over that country's towns (GeoNames, 15,000+ people, biggest first).
+  // A town not on the list is added in your own words, also when you just type it and move on.
+  const CITY = new Map();
+  const cityList = (country) => {
+    const code = (window.YS_CITY_CODE || {})[country];
+    if (!code) return Promise.resolve([]);
+    if (!CITY.has(code)) CITY.set(code, fetch(`cities/${code}.json`).then((r) => (r.ok ? r.json() : Promise.reject())).catch(() => { CITY.delete(code); return []; }));
+    return CITY.get(code);
+  };
+  const cityLoad = (ts, country) => {
+    const ph = country ? 'Type to search' : 'Choose your country first';
+    ts.settings.placeholder = ph; ts.control_input.placeholder = ph;
+    cityList(country).then((list) => {
+      if (!document.body.contains(ts.input)) return;
+      ts.addOptions(list.map((x) => { const [t, a] = String(x).split('|'); return { value: t, text: t, also: a || '' }; }));
+      if (ts.isOpen) ts.refreshOptions(false);
+    });
+  };
+  const cityBox = (f, csel) => {
+    const id = idOf(f.k);
+    const inp = document.getElementById(`${id}-t`);
+    if (!inp || inp.tagName !== 'INPUT') return;
+    const cur = inp.value.trim();
+    const s = document.createElement('select');
+    s.id = inp.id; s.setAttribute('autocomplete', 'address-level2');
+    s.appendChild(new Option('', ''));
+    if (cur) s.appendChild(new Option(cur, cur, true, true));
+    inp.replaceWith(s);
+    const ts = new window.TomSelect(s, {
+      maxItems: 1, maxOptions: 60, persist: false, closeAfterSelect: true, refreshThrottle: 0,
+      create: (input) => { const v = cleanBit(input).slice(0, 60).trim(); return v ? { value: v, text: v } : false; },
+      createOnBlur: true,
+      searchField: ['text', 'also'], score: rankBy, sortField: SORT,
+      placeholder: 'Type to search',
+      render: { option_create: (d, e) => `<div class="create">Add “${e(d.input)}”</div>`, no_results: () => '<div class="no-results">Type your town and press Enter.</div>' },
+      onItemAdd: () => { ts.pickedAt = performance.now(); },
+      onDropdownOpen: () => roomFor(ts),
+      onDropdownClose: () => document.body.classList.remove('ys-listing'),
+      onChange: () => { delete ys.server[f.k]; readIn(); if (!problem(f)) setErr(id, ''); },
+    });
+    lateGuard(ts);
+    ts.control_input.setAttribute('aria-describedby', `${id}-e`);
+    cityLoad(ts, csel.value);
+  };
+  const lateGuard = (ts) => {
+    // Tom Select finishes a focus on a timer; if an answer was picked before that timer ran (a quick tap on a slow phone),
+    // the timer would open the list again over the page. Skip that one late reopen, nothing else.
+    const lateFocus = ts.onFocus;
+    ts.hook('before', 'focus', () => { ts.focusAt = performance.now(); });
+    ts.hook('instead', 'onFocus', (e) => {
+      if (!e && (ts.pickedAt || -1) >= (ts.focusAt || 0)) { ts.isFocused = true; ts.refreshState(); return; }
+      lateFocus.call(ts, e);
+    });
   };
   const enhance = () => {
     sugg();
@@ -594,7 +671,7 @@ const StoryView = (h) => {
           createOnBlur: false,
           persist: false,
           plugins: many ? ['remove_button'] : [],
-          searchField: [{ field: 'text', weight: 1 }, { field: 'also', weight: 2 }], // "UK" finds United Kingdom before Ukraine
+          searchField: ['text', 'also'], score: rankBy, sortField: SORT, // "UK" finds United Kingdom before Ukraine
           refreshThrottle: 0, // short lists: filter on every key, so a quick Enter picks what you typed
           closeAfterSelect: true,
           hideSelected: many,
@@ -606,18 +683,16 @@ const StoryView = (h) => {
           onItemAdd: () => { ts.pickedAt = performance.now(); },
           onDropdownOpen: () => roomFor(ts),
           onDropdownClose: () => document.body.classList.remove('ys-listing'),
-          onChange: () => { delete ys.server[f.k]; readIn(); if (!problem(f)) setErr(kind(f) === 'place' ? idOf(f.k) : sel.id, ''); sugg(); },
+          onChange: () => {
+            // A new country clears the city, so the two always match, and brings that country's towns.
+            if (kind(f) === 'place') { const c = document.getElementById(`${idOf(f.k)}-t`); if (c && c.tomselect) { c.tomselect.clear(true); c.tomselect.clearOptions(); cityLoad(c.tomselect, sel.value); } }
+            delete ys.server[f.k]; readIn(); if (!problem(f)) setErr(kind(f) === 'place' ? idOf(f.k) : sel.id, ''); sugg();
+          },
         });
-        // Tom Select finishes a focus on a timer; if an answer was picked before that timer ran (a quick tap on a slow phone),
-        // the timer would open the list again over the page. Skip that one late reopen, nothing else.
-        const lateFocus = ts.onFocus;
-        ts.hook('before', 'focus', () => { ts.focusAt = performance.now(); });
-        ts.hook('instead', 'onFocus', (e) => {
-          if (!e && (ts.pickedAt || -1) >= (ts.focusAt || 0)) { ts.isFocused = true; ts.refreshState(); return; }
-          lateFocus.call(ts, e);
-        });
+        lateGuard(ts);
         // Errors are read out from the box people actually type in.
         ts.control_input.setAttribute('aria-describedby', `${idOf(f.k)}-e`);
+        if (kind(f) === 'place') cityBox(f, sel);
         if (many && sel.dataset.order) { try { ts.setValue(JSON.parse(sel.dataset.order), true); } catch (e) { /* keep the list order */ } }
       });
     });
@@ -800,6 +875,7 @@ const StoryView = (h) => {
       readIn();
       if (/^ys\d+-c$/.test(t.id)) { const fc = ALL[Number(t.id.slice(2, -2))]; if (fc && !problem(fc)) setErr(idOf(fc.k), ''); return; }
       const f = ALL[Number((t.id || '').slice(2))];
+      if (f && f.otherBox && kind(f) === 'select') { const o = document.getElementById(`${t.id}-o`); o.parentElement.hidden = t.value !== 'Other'; if (t.value === 'Other') o.focus(); }
       if (f && t.getAttribute('aria-invalid') === 'true' && !problem(f)) setErr(t.id, '');
     });
     b.addEventListener('input', (e) => {

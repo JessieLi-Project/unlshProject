@@ -1,0 +1,4 @@
+City lists for the questionnaire's "Country and city" search, one file per country (ISO 3166 code), biggest first.
+Source: GeoNames (https://www.geonames.org), file cities15000 (places of 15,000+ people), downloaded 18 Dec 2026.
+Licence: Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: city districts,
+abandoned and historical places removed; commas removed from names; an accent-free spelling kept after "|" for search.

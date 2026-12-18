@@ -464,11 +464,13 @@ fieldset.is-bad .ys-radios { outline: 2px solid #b3261e; outline-offset: 6px; bo
 .ys .ts-wrapper.multi .ts-control > .item { display: inline-flex; align-items: center; margin: 0; padding: 3px 2px 3px 12px; border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--paper)); border-radius: 999px; background: var(--tint); color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1.3; }
 .ys .ts-wrapper.plugin-remove_button .item .remove { position: relative; display: inline-grid; place-items: center; width: 26px; height: 26px; margin-left: 2px; padding: 0; border: 0; border-radius: 50%; color: var(--ink-2); font-size: 18px; line-height: 1; text-decoration: none; }
 .ys .ts-wrapper.plugin-remove_button .item .remove::after { content: ""; position: absolute; inset: -9px; } /* 44px to tap */
+.ys .ts-wrapper .ts-control > .item { overflow: visible; } /* the library sets overflow:auto; the 44px tap area then drew scroll bars on Macs that always show them */
 .ys .ts-dropdown { z-index: 40; margin-top: 6px; border: 1px solid color-mix(in srgb, var(--ink) 18%, var(--paper)); border-radius: 12px; background: var(--paper); box-shadow: var(--shadow); color: var(--ink); overflow: hidden; }
 .ys .ts-dropdown .ts-dropdown-content { max-height: min(280px, 42vh); padding: 4px; overscroll-behavior: contain; }
-.ys .ts-dropdown .option, .ys .ts-dropdown .create, .ys .ts-dropdown .no-results { display: flex; align-items: center; min-height: 44px; padding: 10px 12px; border-radius: 8px; font-size: 16px; cursor: pointer; }
+.ys .ts-dropdown .option, .ys .ts-dropdown .create, .ys .ts-dropdown .no-results { display: block; min-height: 44px; padding: 10px 12px; line-height: 24px; /* block, not flex: flex dropped the space next to a highlighted match ("MandarinChinese") */ border-radius: 8px; font-size: 16px; cursor: pointer; }
 .ys .ts-dropdown .active { background: var(--tint); color: var(--ink); }
-.ys .ts-dropdown .create { color: var(--brand); font-weight: 600; }
+.ys .ts-dropdown .create { order: 1; color: var(--brand); font-weight: 600; } /* your own words come after the real matches */
+.ys .ts-dropdown .ts-dropdown-content { display: flex; flex-direction: column; }
 .ys .ts-dropdown .no-results { color: var(--ink-2); cursor: default; }
 .ys .fld:has(> select[aria-invalid="true"]) .ts-control, .ys-place.is-bad .ts-control, .ys-place.is-bad .ys-city { border-color: #b3261e; box-shadow: inset 0 0 0 1px #b3261e; }
 .ys select.ys-pick[multiple] { height: 112px; padding: 6px; background-image: none; } /* only if the search library could not load */
@@ -478,6 +480,7 @@ fieldset.is-bad .ys-radios { outline: 2px solid #b3261e; outline-offset: 6px; bo
 .ys-sugg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
 .ys-sugg:empty { display: none; }
 .ys-sugg > span { margin-right: 2px; font-size: 14px; color: var(--ink-2); }
+.ys-many > .err { margin: 0 0 8px; } /* long tick lists: the message sits above the list, where it is seen (GOV.UK) */
 .ys-sugg button { min-height: 44px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--ink) 25%, var(--paper)); border-radius: 999px; background: var(--paper); color: var(--ink); font: 500 15px/1 var(--text); cursor: pointer; transition: border-color 150ms ease, transform 160ms var(--ease-out); }
 .ys-sugg button:active { transform: scale(.97); }
 .ys-gt { display: grid; grid-template-columns: 48px repeat(3, minmax(0, 1fr)); gap: 4px 6px; align-items: center; margin-top: 2px; }
@@ -491,6 +494,7 @@ fieldset.is-bad .ys-radios { outline: 2px solid #b3261e; outline-offset: 6px; bo
 .ys-grid.is-bad .ys-gt { outline: 2px solid #b3261e; outline-offset: 6px; border-radius: 8px; }
 .ys-was { margin: 2px 0 6px; padding: 8px 12px; border-radius: 8px; background: var(--tint); font-size: 14px; color: var(--ink-2); }
 .ys-otherf { margin-top: 10px; }
+.ys-otherf[hidden] { display: none; } /* .fld sets display, which would show a hidden box */
 @media (hover: hover) and (pointer: fine) {
   .ys-cell:hover, .ys-sugg button:hover { border-color: var(--brand); }
   .ys .ts-dropdown .option:hover { background: var(--tint); }
