@@ -602,11 +602,21 @@
     document.getElementById(`${id}-e`).textContent = msg;
     return !msg;
   };
-  const val = (id) => document.getElementById(id).value.trim();
+  // Date of birth as day, month and year (GOV.UK pattern): '' when empty, 'bad' when not a real date, else YYYY-MM-DD.
+  const dobVal = () => {
+    const d = (document.getElementById('dob-d') || {}).value || ''; const m = (document.getElementById('dob-m') || {}).value || ''; const y = (document.getElementById('dob-y') || {}).value || '';
+    if (!d.trim() && !m && !y.trim()) return '';
+    if (!/^\d{1,2}$/.test(d.trim()) || !m || !/^\d{4}$/.test(y.trim())) return 'bad';
+    const iso = `${y.trim()}-${String(m).padStart(2, '0')}-${d.trim().padStart(2, '0')}`;
+    const t = new Date(`${iso}T00:00:00`);
+    return t.getFullYear() === Number(y) && t.getMonth() + 1 === Number(m) && t.getDate() === Number(d) ? iso : 'bad';
+  };
+  const val = (id) => (id === 'dob' ? dobVal() : document.getElementById(id).value.trim());
+  const focusIn = (id) => { const el = document.getElementById(id); (el.tagName === 'FIELDSET' ? el.querySelector('input, select') : el).focus(); };
   const checkRequired = (ids, emails = []) => {
     const good = ids.map((id) => setErr(id, val(id) ? (emails.includes(id) && !EMAIL.test(val(id)) ? 'Enter an email like name@example.com.' : '') : 'Please fill this in.'));
     const firstBad = ids.find((id, i) => !good[i]);
-    if (firstBad) document.getElementById(firstBad).focus();
+    if (firstBad) focusIn(firstBad);
     return !firstBad;
   };
   const notSent = (html) => `<div class="note-box" role="status">${ic('check')}<p>${html}</p></div>`;
@@ -742,7 +752,7 @@
       <div class="row2">${fld('cname', 'Your name', 'text', 'autocomplete="name" maxlength="100"')}
       ${fld('cschool', 'School or university', 'text', 'autocomplete="organization" maxlength="150"')}</div>
       ${fld('cemail', 'Work email', 'email', 'autocomplete="email" maxlength="200"')}
-      ${fld('cmsg', 'What would you like to know?', 'textarea', 'maxlength="2000"', 'Optional')}
+      ${fld('cmsg', 'What would you like to know? <span class="f-opt">(optional)</span>', 'textarea', 'maxlength="2000"')}
       ${trap('cTrap')}<p class="err form-alert" role="alert"></p>
       <button class="btn btn-primary" type="submit">Send</button></form></div>
   </div></section>`;
@@ -793,7 +803,13 @@
   const authTop = () => `<div class="auth-top"><a class="mark" href="#home" aria-label="UN/SH home">UN<span>/</span>SH</a><a class="link back" href="#${esc(backTo || 'home')}">${ic('left')}Back to site</a></div>`;
 
   /* ---------- Sign up (step by step) ---------- */
-  const su = { step: 1, who: '', name: '', email: '', dob: '', stage: '', guardian: '', consent: false, age: null, google: false };
+  const su = { step: 1, who: '', name: '', email: '', dob: '', dobParts: {}, stage: '', guardian: '', consent: false, age: null, google: false };
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const dobFld = (pt = {}) => `<fieldset class="fld dob" id="dob" aria-describedby="dob-h"><legend>Date of birth</legend><small id="dob-h">UN/SH is for students aged 16 and over.</small>
+    <div class="dob-row"><div class="fld"><label class="f-sub" for="dob-d">Day</label><input id="dob-d" type="text" inputmode="numeric" maxlength="2" autocomplete="bday-day" value="${esc(pt.d || '')}"></div>
+    <div class="fld"><label class="f-sub" for="dob-m">Month</label><select id="dob-m" autocomplete="bday-month"><option value="">Month</option>${MONTHS.map((n, i) => `<option value="${i + 1}"${String(pt.m) === String(i + 1) ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+    <div class="fld"><label class="f-sub" for="dob-y">Year</label><input id="dob-y" type="text" inputmode="numeric" maxlength="4" autocomplete="bday-year" value="${esc(pt.y || '')}"></div></div><p class="err" id="dob-e"></p></fieldset>`;
+  const dobParts = () => ({ d: (document.getElementById('dob-d') || {}).value || '', m: (document.getElementById('dob-m') || {}).value || '', y: (document.getElementById('dob-y') || {}).value || '' });
   const ageOf = (s) => {
     const b = toDate(s); const n = new Date();
     let a = n.getFullYear() - b.getFullYear();
@@ -815,7 +831,7 @@
       ${fld('email', su.who === 'uni' ? 'University email' : 'Your email', 'email', `autocomplete="email" value="${esc(su.email)}"`, su.who === 'uni' ? 'We check it is a university address before 1:1 mentoring opens.' : '')}`;
     if (su.step === 2) return `${top(2)}
       ${who}
-      ${fld('dob', 'Date of birth', 'date', `value="${esc(su.dob)}"`, 'UN/SH is for students aged 16 and over.')}<p class="age-line" id="dob-age" aria-live="polite">${su.dob ? ageLine(ageOf(su.dob)) : ''}</p>
+      ${dobFld(su.dobParts)}<p class="age-line" id="dob-age" aria-live="polite">${su.dob && su.dob !== 'bad' ? ageLine(ageOf(su.dob)) : ''}</p>
       ${su.who === 'school' ? `<div class="fld"><label for="stage">School stage</label><select id="stage"><option value="">Choose your stage</option>${['Final year of school', 'One year before the final year', 'Two years before the final year', 'Other'].map((o) => `<option${su.stage === o ? ' selected' : ''}>${o}</option>`).join('')}</select><p class="err" id="stage-e"></p></div>` : ''}`;
     if (su.step === 3) return `${top(3)}<div class="note-box">${ic('shield')}<p>You are under 18, so a parent or guardian approves your account before you can save a seat.</p></div>
       ${fld('guardian', 'Parent or guardian email', 'email', `autocomplete="off" value="${esc(su.guardian)}"`)}
@@ -849,11 +865,14 @@
       su.who = pick.value;
       su.step = 2;
     } else if (su.step === 2) {
-      Object.assign(su, su.google ? {} : { name: val('name'), email: val('email') }, { dob: val('dob'), stage: su.who === 'school' ? val('stage') : '' });
-      if (!checkRequired([...(su.google ? [] : ['name', 'email']), 'dob', ...(su.who === 'school' ? ['stage'] : [])], su.google ? [] : ['email'])) return;
+      Object.assign(su, su.google ? {} : { name: val('name'), email: val('email') }, { dob: val('dob'), dobParts: dobParts(), stage: su.who === 'school' ? val('stage') : '' });
+      // Every problem shows at once: a date that does not exist is named together with anything left empty.
+      const filledIn = checkRequired([...(su.google ? [] : ['name', 'email']), 'dob', ...(su.who === 'school' ? ['stage'] : [])], su.google ? [] : ['email']);
+      if (su.dob === 'bad') setErr('dob', 'Enter a real date, for example 27 March 2009.');
+      if (!filledIn || su.dob === 'bad') { const first = document.querySelector('#suForm [aria-invalid="true"]'); if (first) focusIn(first.id); return; }
       const age = ageOf(su.dob);
-      const msg = Number.isNaN(age) || age < 0 || age > 100 ? 'Check your date of birth.' : age < 16 ? 'UN/SH is for students aged 16 and over.' : '';
-      if (!setErr('dob', msg)) { document.getElementById('dob').focus(); return; }
+      const msg = su.dob === 'bad' ? 'Enter a real date, for example 27 March 2009.' : Number.isNaN(age) || age < 0 || age > 100 ? 'Check your date of birth.' : age < 16 ? 'UN/SH is for students aged 16 and over.' : '';
+      if (!setErr('dob', msg)) { focusIn('dob'); return; }
       su.age = age;
       su.step = age < 18 ? 3 : 4;
     } else if (su.step === 3) {
@@ -878,13 +897,13 @@
   const bindSignup = () => {
     const f = document.getElementById('suForm');
     bindLive(f);
-    const sayAge = (e) => { if (e.target.id !== 'dob') return; const line = document.getElementById('dob-age'); if (line) line.textContent = e.target.value ? ageLine(ageOf(e.target.value)) : ''; };
+    const sayAge = (e) => { if (!/^dob-[dmy]$/.test(e.target.id)) return; const line = document.getElementById('dob-age'); const v = dobVal(); if (line) line.textContent = v && v !== 'bad' ? ageLine(ageOf(v)) : ''; };
     f.addEventListener('change', sayAge);
     f.addEventListener('input', sayAge);
     f.addEventListener('submit', (e) => { e.preventDefault(); signupStep(); });
     f.addEventListener('click', (e) => {
       // Switching between Google and email keeps what was typed.
-      const keep = () => ['name', 'email', 'dob', 'stage'].forEach((id) => { const el = document.getElementById(id); if (el) su[id] = el.value.trim(); });
+      const keep = () => { ['name', 'email', 'stage'].forEach((id) => { const el = document.getElementById(id); if (el) su[id] = el.value.trim(); }); if (document.getElementById('dob')) { su.dob = dobVal(); su.dobParts = dobParts(); } };
       if (e.target.closest('#suGoogle')) { keep(); su.google = true; drawSignup(); return; }
       if (e.target.closest('#suEmail')) { keep(); su.google = false; drawSignup(); return; }
       if (!e.target.closest('#suBack')) return;
@@ -1080,7 +1099,7 @@
     if (alias) { h = alias; history.replaceState(null, '', `#${h}`); }
     leaveHooks.splice(0).forEach((fn) => fn());
     const y = window.scrollY;
-    if (h === 'signup' && su.step === 4) Object.assign(su, { step: 1, who: '', name: '', email: '', dob: '', stage: '', guardian: '', consent: false, age: null, google: false });
+    if (h === 'signup' && su.step === 4) Object.assign(su, { step: 1, who: '', name: '', email: '', dob: '', dobParts: {}, stage: '', guardian: '', consent: false, age: null, google: false });
     // The page being left becomes the way back from log in and sign up: only a real page, never a focused or missing one.
     if (under && under !== h && underKey && !FOCUSED.includes(underKey)) backTo = under;
     const v = resolve(h);

@@ -8,16 +8,16 @@ var YS_SECTIONS = [
     { k: 'Full name', type: 'text', req: true, label: 'Full name', ac: 'name' },
     { k: 'Job title', type: 'text', req: true, label: 'Current job title', ac: 'organization-title' },
     { k: 'Organisation', type: 'text', label: 'Company or organisation', ac: 'organization' },
-    { k: 'Industry', type: 'text', req: true, label: 'Industry' },
-    { k: 'Country and city', type: 'text', req: true, label: 'Country and city where you live' },
-    { k: 'Country of origin', type: 'text', label: 'Country of origin' },
-    { k: 'Languages', type: 'text', req: true, label: 'Languages you speak' },
+    { k: 'Industry', type: 'text', req: true, label: 'Industry', ui: 'pick', list: 'industries', create: true },
+    { k: 'Country and city', type: 'text', req: true, label: 'Country and city where you live', ui: 'place' },
+    { k: 'Country of origin', type: 'text', label: 'Country of origin', ui: 'pick', list: 'countries' },
+    { k: 'Languages', type: 'text', req: true, label: 'Languages you speak', ui: 'picks', list: 'languages', create: true, sugg: true, need: 'Choose at least one language.' },
     { k: 'Years of experience', type: 'int', min: 0, max: 70, label: 'Years of professional experience' },
-    { k: 'Education', type: 'text', label: 'Educational background' },
+    { k: 'Education', type: 'text', label: 'Educational background', ui: 'select', opts: ['Secondary school', 'Diploma or vocational', 'Bachelor’s degree', 'Master’s degree', 'Doctorate (PhD)', 'Professional qualification', 'Other'] },
     { k: 'University or college', type: 'text', label: 'University or college' },
     { k: 'Field of study', type: 'text', label: 'Field of study' },
     { k: 'Expertise', type: 'long', req: true, label: 'Your areas of professional expertise' },
-    { k: 'Past industries', type: 'long', label: 'Industries you have worked in before' },
+    { k: 'Past industries', type: 'long', label: 'Industries you have worked in before', ui: 'picks', list: 'industries', create: true },
     { k: 'Explain to a 15-year-old', type: 'long', label: 'If you had to explain what you do to a 15-year-old, how would you describe it?' },
   ] },
   { n: '02', t: 'The road that got you here', sub: 'Tick all that apply.', f: [
@@ -61,23 +61,23 @@ var YS_SECTIONS = [
   ] },
   { n: '08', t: 'Your ideal mentorship match', f: [
     { k: 'Ideal student', type: 'many', req: true, alone: 'No preference', label: 'I enjoy mentoring a student who is…', sub: 'Tick all that apply.', opts: ['Unsure about future', 'Curious about paths', 'Clear goals, unsure how', 'Preparing for first internship or job', 'Considering abroad', 'Into entrepreneurship', 'Building confidence', 'Not seeing own potential', 'Wants new perspective', 'Personal development', 'Highly ambitious', 'Interested in my field', 'In a transition', 'On a path like mine', 'Open to something new', 'No preference'] },
-    { k: 'Student stage', type: 'text', label: 'Preferred student stage' },
+    { k: 'Student stage', type: 'text', label: 'Preferred student stage', ui: 'many', alone: 'No preference', opts: ['High school students, 16 to 18', 'University students', 'Finished school, deciding what’s next', 'No preference'] },
     { k: 'Outside my field', type: 'one', label: 'Are you comfortable mentoring students interested in fields outside yours?', opts: ['Yes', 'No', 'Maybe'] },
     { k: 'Different backgrounds', type: 'one', label: 'Are you comfortable mentoring students from backgrounds different from yours?', opts: ['Yes', 'No', 'Maybe'] },
     { k: 'Topics to avoid', type: 'long', label: 'Any topics you’d rather not discuss?' },
     { k: 'Qualities in a mentee', type: 'long', label: 'What qualities do you value in a mentee?' },
   ] },
   { n: '09', t: 'Let’s make it work', f: [
-    { k: 'Mentoring languages', type: 'text', label: 'Which language or languages would you mentor in?' },
+    { k: 'Mentoring languages', type: 'text', label: 'Which language or languages would you mentor in?', ui: 'picks', list: 'languages', create: true },
     { k: 'Format', type: 'one', req: true, label: 'Format', opts: ['Virtual', 'In person', 'Hybrid'] },
     { k: 'Session length', type: 'one', label: 'Session length', opts: ['30 min', '45 min', '60 min'] },
-    { k: 'Frequency', type: 'text', label: 'How often could you meet?' },
-    { k: 'Days and times', type: 'long', req: true, label: 'Which days and times usually suit you?' },
-    { k: 'Time zone', type: 'text', req: true, label: 'Your time zone' },
-    { k: 'Duration', type: 'text', label: 'How long would you like a mentorship to last?' },
+    { k: 'Frequency', type: 'text', label: 'How often could you meet?', ui: 'one', opts: ['Weekly', 'Every two weeks', 'Monthly', 'Flexible'] },
+    { k: 'Days and times', type: 'long', req: true, label: 'Which days and times usually suit you?', ui: 'grid' },
+    { k: 'Time zone', type: 'text', req: true, label: 'Your time zone', ui: 'pick', list: 'zones' },
+    { k: 'Duration', type: 'text', label: 'How long would you like a mentorship to last?', ui: 'one', opts: ['1 month', '3 months', '6 months', '12 months', 'Open-ended'] },
     { k: 'Number of students', type: 'int', min: 1, max: 50, label: 'How many students could you mentor at a time?' },
     { k: 'One-to-one or group', type: 'one', label: 'One-to-one or group?', opts: ['One-to-one', 'Group', 'Either'] },
-    { k: 'Communication channels', type: 'long', label: 'How would you like to keep in touch?' },
+    { k: 'Communication channels', type: 'long', label: 'How would you like to keep in touch?', ui: 'many', opts: ['Email', 'WhatsApp', 'LinkedIn', 'Video call', 'Phone call', 'Other'], otherBox: 'Which other way?' },
     { k: 'Contact between sessions', type: 'one', label: 'Happy for students to contact you between sessions?', opts: ['Yes', 'No'] },
     { k: 'Start date', type: 'date', label: 'When could you start?' },
   ] },
@@ -97,9 +97,12 @@ var YS_PAGES = [
   [{ k: ['Vibe'] }, { t: 'Your mentoring style', sub: 'Move each one towards what sounds like you.', k: ['Structured to flexible', 'Direct to gentle', 'Practical to reflective', 'Goals to exploring', 'Advice to questions', 'Formal to casual'] }],
   [{ k: ['Ideal student', 'Student stage'] }, { k: ['Outside my field'] }, { k: ['Different backgrounds'] }, { t: 'Topics and qualities', k: ['Topics to avoid', 'Qualities in a mentee'] }],
   [{ k: ['Mentoring languages'] }, { k: ['Format'] }, { k: ['Session length'] },
-    { t: 'When you’re free', k: ['Frequency', 'Days and times', 'Time zone'] },
-    { t: 'How long and how many', k: ['Duration', 'Number of students', 'One-to-one or group'] },
-    { t: 'Staying in touch', k: ['Communication channels', 'Contact between sessions', 'Start date'] }],
+    { k: ['Frequency'] },
+    { t: 'When you’re free', k: ['Days and times', 'Time zone'] },
+    { k: ['Duration'] },
+    { t: 'How many at a time', k: ['Number of students', 'One-to-one or group'] },
+    { k: ['Communication channels'] },
+    { t: 'Staying in touch', k: ['Contact between sessions', 'Start date'] }],
 ];
 
 const StoryView = (h) => {
@@ -115,15 +118,91 @@ const StoryView = (h) => {
   const byKey = Object.fromEntries(ALL.map((f) => [f.k, f]));
   const optsOf = (f) => f.opts || f.groups.flatMap((g) => g[1]);
   const idOf = (k) => `ys${ALL.findIndex((f) => f.k === k)}`;
-  const opt = '<span class="ys-opt">(optional)</span>';
+  const opt = '<span class="f-opt">(optional)</span>';
   const pagesOf = (i) => YS_PAGES[i - 1] || [];
   const pageFields = (i, p) => ((pagesOf(i)[p] || { k: [] }).k).map((k) => byKey[k]);
   const lastPage = (i) => pagesOf(i).length - 1;
   // A page with one question that has a few fixed answers: tap one and it moves on.
-  const isTap = (fs) => fs.length === 1 && fs[0].type === 'one';
+  // How a field is answered on screen (ui) can differ from what is sent (type): a list picked on screen is sent as plain text.
+  const kind = (f) => f.ui || f.type;
+  const isTap = (fs) => fs.length === 1 && kind(fs[0]) === 'one';
+  const sendsText = (f) => f.type === 'text' || f.type === 'long';
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const TIMES = ['morning', 'afternoon', 'evening'];
+  // Today's offset of a time zone, e.g. UTC+5:30 (summer time included). Null where the browser cannot say.
+  const offsetOf = (z, now) => {
+    try {
+      const n = new Intl.DateTimeFormat('en-US', { timeZone: z, timeZoneName: 'shortOffset' }).formatToParts(now).find((x) => x.type === 'timeZoneName').value;
+      const m = /^GMT(?:([+-])(\d{1,2})(?::(\d{2}))?)?$/.exec(n);
+      if (!m) return null;
+      const sign = m[1] === '-' ? -1 : 1; const hh = Number(m[2] || 0); const mm = Number(m[3] || 0);
+      return { label: `UTC${sign < 0 ? '-' : '+'}${hh}${mm ? `:${String(mm).padStart(2, '0')}` : ''}`, mins: sign * (hh * 60 + mm) };
+    } catch (e) { return null; }
+  };
+  let zoneCache = null;
+  const zoneOpts = () => {
+    if (zoneCache) return zoneCache;
+    const now = new Date();
+    zoneCache = (window.YS_ZONES || []).map((z) => {
+      const o = offsetOf(z, now);
+      const nice = z.replace(/_/g, ' ');
+      const city = nice.split('/').pop();
+      return { v: o ? `${nice} (${o.label})` : nice, t: o ? `${city} (${o.label})` : city, also: `${nice} ${o ? o.label : ''}`, m: o ? o.mins : 0 };
+    }).sort((a, b) => a.m - b.m || a.t.localeCompare(b.t));
+    return zoneCache;
+  };
+  // The options of a list: v = saved and sent, t = shown, also = other words that find it ("UK", "Turkey").
+  const listOf = (f) => {
+    if (f.list === 'zones') return zoneOpts();
+    if (f.list === 'countries' || kind(f) === 'place') return (window.YS_COUNTRIES || []).map((c) => ({ v: c, t: c, also: (window.YS_COUNTRY_ALSO || {})[c] || '' }));
+    return ((f.list === 'languages' ? window.YS_LANGUAGES : window.YS_INDUSTRIES) || []).map((x) => ({ v: x, t: x, also: '' }));
+  };
+  const sameZone = (a, b) => String(a).split(' (')[0] === String(b).split(' (')[0];
+  const findOpt = (f, list, v) => list.find((o) => o.v === v) || (f.list === 'zones' ? list.find((o) => sameZone(o.v, v)) : null);
+  const splitList = (v) => String(v || '').split(', ').map((x) => x.trim()).filter(Boolean);
+  // "City, Country": the last part is the country when it is on the list; otherwise all of it stays in the city box.
+  const splitPlace = (v) => {
+    const t = String(v || '').trim();
+    const at = t.lastIndexOf(', ');
+    const c = at >= 0 ? t.slice(at + 2) : t;
+    return at >= 0 && (window.YS_COUNTRIES || []).includes(c) ? [t.slice(0, at), c] : [t, ''];
+  };
+  // Multi-pick limits: an answer sent as one line (200 characters on the server) holds up to 6 short picks.
+  const capOf = (f) => (f.type === 'text' ? 30 : 60);
+  const maxOf = (f) => (f.type === 'text' ? 6 : 12);
+  // An answer typed before the list existed that does not read as a list stays whole until something is picked.
+  const keepWhole = (f, v) => { const parts = splitList(v); return parts.length > maxOf(f) || parts.some((x) => x.length > capOf(f)); };
+  const cleanBit = (x) => String(x || '').replace(/[,;]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  // Chips kept and sent as text: in the list's own order, "Other" with its words ("Email, Other: Signal").
+  const textOf = (f, list, other = '') => f.opts.filter((o) => list.includes(o)).map((o) => (o === 'Other' && f.otherBox && cleanBit(other) ? `Other: ${cleanBit(other)}` : o)).join(', ');
+  // Read chips back from that text; null when the text was typed before the chips existed.
+  const manyOf = (f, v) => {
+    if (Array.isArray(v)) return { list: v, other: '' };
+    if (!v) return { list: [], other: '' };
+    const t = `, ${v}, `;
+    const list = f.opts.filter((o) => t.includes(`, ${o}, `) || (o === 'Other' && f.otherBox && t.includes(', Other: ')));
+    const m = f.otherBox && /, Other: (.*?), $/.exec(t);
+    const other = m ? m[1] : '';
+    return textOf(f, list, other) === v ? { list, other } : null;
+  };
+  const gridOf = (v) => {
+    const out = {};
+    const okAll = String(v || '').split('; ').filter(Boolean).every((part) => {
+      const m = /^(\w+): (.+)$/.exec(part);
+      if (!m || !DAYS.includes(m[1])) return false;
+      const ts = m[2].split(', ');
+      if (!ts.every((x) => TIMES.includes(x))) return false;
+      out[m[1]] = ts;
+      return true;
+    });
+    return okAll ? out : null;
+  };
+  const gridText = (sel) => DAYS.filter((d) => sel[d] && sel[d].length).map((d) => `${d}: ${TIMES.filter((x) => sel[d].includes(x)).join(', ')}`).join('; ');
+  // What is sent and shown for an answer.
+  const sendOf = (f) => { const v = ys.a[f.k]; return Array.isArray(v) && sendsText(f) ? textOf(f, v) : v; };
   // Time left, in step with the welcome's "10 to 12 minutes": each kind of question weighs what it takes to answer.
-  const WEIGH = { text: 15, long: 45, int: 8, date: 10, many: 30, one: 4, scale: 5, bool: 3 };
-  const PAGE_LIST = YS_PAGES.flatMap((ps, s) => ps.map((pg, p) => ({ i: s + 1, p, w: pg.k.reduce((n, k) => n + WEIGH[byKey[k].type], 0) })));
+  const WEIGH = { text: 15, long: 45, int: 8, date: 10, many: 30, one: 4, scale: 5, bool: 3, pick: 6, picks: 8, place: 12, select: 4, grid: 10 };
+  const PAGE_LIST = YS_PAGES.flatMap((ps, s) => ps.map((pg, p) => ({ i: s + 1, p, w: pg.k.reduce((n, k) => n + (byKey[k].ui === 'many' ? 6 : WEIGH[kind(byKey[k])]), 0) })));
   const TOTAL_W = PAGE_LIST.reduce((n, x) => n + x.w, 0);
   const minsLeft = () => { const at = PAGE_LIST.findIndex((x) => x.i === ys.i && x.p === ys.p); const w = PAGE_LIST.slice(Math.max(at, 0)).reduce((n, x) => n + x.w, 0); return Math.max(1, Math.round((11 * w) / TOTAL_W)); };
 
@@ -132,7 +211,10 @@ const StoryView = (h) => {
   // Your time zone, filled in for you (you can change it).
   const myZone = () => {
     try {
-      const name = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      let name = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      name = (window.YS_ZONE_OLD || {})[name] || name;
+      const hit = name && zoneOpts().find((o) => sameZone(o.v, name.replace(/_/g, ' ')));
+      if (hit) return hit.v;
       const off = -new Date().getTimezoneOffset();
       const utc = `UTC${off >= 0 ? '+' : '-'}${Math.floor(Math.abs(off) / 60)}${Math.abs(off) % 60 ? `:${String(Math.abs(off) % 60).padStart(2, '0')}` : ''}`;
       return name ? `${name.replace(/_/g, ' ')} (${utc})` : utc;
@@ -158,8 +240,8 @@ const StoryView = (h) => {
     const id = idOf(f.k);
     const hidden = f.showIf && !(ys.a[f.showIf[0]] || []).includes(f.showIf[1]);
     const wrap = (html) => `<div class="ys-f" data-k="${esc(f.k)}"${hidden ? ' hidden' : ''}>${html}</div>`;
-    if (f.type === 'text') return wrap(fld(id, label(f), 'text', `maxlength="${LINE}" autocomplete="${f.ac || 'off'}"`, f.hint ? esc(f.hint) : ''));
-    if (f.type === 'long') return wrap(fld(id, label(f), 'textarea', `maxlength="${LONG}" rows="2"`, f.hint ? esc(f.hint) : ''));
+    if (!f.ui && f.type === 'text') return wrap(fld(id, label(f), 'text', `maxlength="${LINE}" autocomplete="${f.ac || 'off'}"`, f.hint ? esc(f.hint) : ''));
+    if (!f.ui && f.type === 'long') return wrap(fld(id, label(f), 'textarea', `maxlength="${LONG}" rows="2"`, f.hint ? esc(f.hint) : ''));
     if (f.type === 'int') return wrap(fld(id, label(f), 'number', `inputmode="numeric" min="${f.min}" max="${f.max}" step="1"`));
     if (f.type === 'date') return wrap(fld(id, label(f), 'date', ''));
     if (f.type === 'bool') {
@@ -170,12 +252,39 @@ const StoryView = (h) => {
         <input type="range" id="${id}" min="1" max="5" step="1" value="3" aria-valuetext="3 of 5, in the middle">
         <div class="ys-ends" aria-hidden="true"><span>${esc(f.ends[0])}</span><span>${esc(f.ends[1])}</span></div></div>`);
     }
-    const lim = f.max ? `Up to ${f.max === 5 ? 'five' : 'three'}` : '';
-    if (f.type === 'one' && f.tap) {
-      return wrap(`<fieldset class="fld ys-tap" id="${id}" aria-describedby="${id}-e"><legend class="sr">${esc(f.label)}</legend><div class="opts">${f.opts.map((o, k) => `<button class="opt" type="button" data-v="${esc(o)}" aria-pressed="false"><span>${esc(o)}</span><span class="rd" aria-hidden="true"></span></button>`).join('')}</div><p class="err" id="${id}-e" role="alert"></p></fieldset>`);
+    const k = kind(f);
+    const v = ys.a[f.k];
+    const was = (old) => (old ? `<p class="ys-was" id="${id}-w">You wrote earlier: “${esc(String(old).slice(0, 200))}”. Choose below to replace it.</p>` : '');
+    const choose = '<option value="">Choose one</option>';
+    const optHtml = (o) => `<option value="${esc(o.v)}"${o.also ? ` data-also="${esc(o.also)}"` : ''}>${esc(o.t)}</option>`;
+    if (k === 'select') {
+      return wrap(`<div class="fld"><label for="${id}">${label(f)}</label><select id="${id}" aria-describedby="${id}-e">${choose}${f.opts.map((o) => `<option>${esc(o)}</option>`).join('')}</select><p class="err" id="${id}-e" role="alert"></p></div>`);
     }
-    if (f.type === 'one') {
-      return wrap(`<fieldset class="fld" id="${id}" aria-describedby="${id}-e"><legend>${label(f)}</legend><div class="ys-radios">${f.opts.map((o) => `<label class="tick ys-radio"><input type="radio" name="${id}" value="${esc(o)}"><span>${esc(o)}</span><span class="rd" aria-hidden="true"></span></label>`).join('')}</div><p class="err" id="${id}-e" role="alert"></p></fieldset>`);
+    if (k === 'pick' || k === 'picks') {
+      const many = k === 'picks';
+      const old = many && v && keepWhole(f, v);
+      return wrap(`<div class="fld ys-pickf"><label for="${id}">${label(f)}</label>${old ? was(v) : ''}<select id="${id}" class="ys-pick" data-pick="${many ? 'many' : 'one'}"${many ? ' multiple' : ''}${old ? ' data-keep="1"' : ''} aria-describedby="${id}-e">${many ? '' : choose}${listOf(f).map(optHtml).join('')}</select>${f.sugg ? `<div class="ys-sugg" id="${id}-s" role="group" aria-label="Suggestions"></div>` : ''}<p class="err" id="${id}-e" role="alert"></p></div>`);
+    }
+    if (k === 'place') {
+      return wrap(`<fieldset class="fld ys-place" id="${id}" aria-describedby="${id}-e"><legend>${label(f)}</legend><div class="ys-two">
+        <div class="fld ys-pickf"><label class="f-sub" for="${id}-c">Country</label><select id="${id}-c" class="ys-pick" data-pick="one" autocomplete="country-name">${choose}${listOf(f).map(optHtml).join('')}</select></div>
+        <div class="fld"><label class="f-sub" for="${id}-t">City</label><input id="${id}-t" class="ys-city" type="text" maxlength="100" autocomplete="address-level2"></div></div><p class="err" id="${id}-e" role="alert"></p></fieldset>`);
+    }
+    if (k === 'grid') {
+      const sel = gridOf(v);
+      return wrap(`<fieldset class="fld ys-grid" id="${id}" aria-describedby="${id}-e"><legend>${label(f)}</legend>${sel ? '' : was(v)}<div class="ys-gt">
+        <span aria-hidden="true"></span>${TIMES.map((x) => `<span class="ys-gh" aria-hidden="true">${x[0].toUpperCase()}${x.slice(1)}</span>`).join('')}
+        ${DAYS.map((d) => `<span class="ys-gd" aria-hidden="true">${d.slice(0, 3)}</span>${TIMES.map((x) => `<button class="ys-cell" type="button" data-d="${d}" data-t="${x}" aria-pressed="false" aria-label="${d} ${x}">${ic('check')}</button>`).join('')}`).join('')}
+      </div><p class="err" id="${id}-e" role="alert"></p></fieldset>`);
+    }
+    const oldOne = k === 'one' && v && !f.opts.includes(v) ? was(v) : '';
+    const oldMany = k === 'many' && sendsText(f) && typeof v === 'string' && v && !manyOf(f, v) ? was(v) : '';
+    const lim = f.max ? `Up to ${f.max === 5 ? 'five' : 'three'}` : '';
+    if (k === 'one' && f.tap) {
+      return wrap(`<fieldset class="fld ys-tap" id="${id}" aria-describedby="${id}-e"><legend class="sr">${esc(f.label)}</legend>${oldOne}<div class="opts">${f.opts.map((o, k) => `<button class="opt" type="button" data-v="${esc(o)}" aria-pressed="false"><span>${esc(o)}</span><span class="rd" aria-hidden="true"></span></button>`).join('')}</div><p class="err" id="${id}-e" role="alert"></p></fieldset>`);
+    }
+    if (k === 'one') {
+      return wrap(`<fieldset class="fld" id="${id}" aria-describedby="${id}-e"><legend>${label(f)}</legend>${oldOne}<div class="ys-radios">${f.opts.map((o) => `<label class="tick ys-radio"><input type="radio" name="${id}" value="${esc(o)}"><span>${esc(o)}</span><span class="rd" aria-hidden="true"></span></label>`).join('')}</div><p class="err" id="${id}-e" role="alert"></p></fieldset>`);
     }
     // many: tap cards, grouped for superpowers
     const tick = (o) => `<button class="tick" type="button" data-v="${esc(o)}" aria-pressed="false"><span>${esc(o)}${f.notes && f.notes[o] ? `<small>${esc(f.notes[o])}</small>` : ''}</span><span class="box" aria-hidden="true">${ic('check')}</span></button>`;
@@ -183,7 +292,7 @@ const StoryView = (h) => {
       ? f.groups.map(([g, os]) => `<p class="ys-group">${esc(g)}</p><div class="ticks-grid">${os.map(tick).join('')}</div>`).join('')
       : `<div class="ticks-grid">${f.opts.map(tick).join('')}</div>`;
     return wrap(`<fieldset class="fld ys-many" id="${id}" data-max="${f.max || 0}" aria-describedby="${id}-c ${id}-e"><legend>${label(f)}</legend>
-      ${f.sub ? `<small>${esc(f.sub)}</small>` : ''}${grid}${f.max ? '' : `<p class="ys-count num" id="${id}-c" aria-live="polite">${lim}</p>`}<p class="err" id="${id}-e" role="alert"></p></fieldset>`);
+      ${f.sub ? `<small>${esc(f.sub)}</small>` : ''}${oldMany}${grid}${f.otherBox ? `<div class="fld ys-otherf" hidden><label for="${id}-o" class="f-sub">${esc(f.otherBox)}</label><input id="${id}-o" class="ys-other" type="text" maxlength="60"></div>` : ''}${f.max ? '' : `<p class="ys-count num" id="${id}-c" aria-live="polite">${lim}</p>`}<p class="err" id="${id}-e" role="alert"></p></fieldset>`);
   };
 
   const top = (back) => `<div class="auth-top mf-top"><a class="mark" href="#home" aria-label="UN/SH home">UN<span>/</span>SH</a><a class="link back" href="#${esc(back)}">${ic('close')}Exit</a></div>`;
@@ -231,7 +340,7 @@ const StoryView = (h) => {
   };
 
   // A short line per section for the check page.
-  const shown = (k) => { const v = ys.a[k]; return Array.isArray(v) ? v.join(', ') : v === true ? 'Yes' : String(v ?? ''); };
+  const shown = (k) => { const v = sendOf(byKey[k]); return Array.isArray(v) ? v.join(', ') : v === true ? 'Yes' : String(v ?? ''); };
   const summary = (s) => {
     const bits = s.f.filter((f) => f.type !== 'scale' && f.type !== 'bool' && filled(f.k) && !(f.showIf && !(ys.a[f.showIf[0]] || []).includes(f.showIf[1])))
       .map((f) => shown(f.k)).filter(Boolean);
@@ -264,14 +373,34 @@ const StoryView = (h) => {
     if (ys.i < 1 || ys.i > COUNT) return;
     pageFields(ys.i, ys.p).forEach((f) => {
       const id = idOf(f.k);
-      const v = ys.a[f.k];
-      if (f.type === 'many') {
-        document.querySelectorAll(`#${id} .tick`).forEach((b) => b.setAttribute('aria-pressed', String((v || []).includes(b.dataset.v))));
+      // Never ask twice: the time zone comes from the device, and the languages you mentor in start as the ones you speak.
+      if (f.k === 'Time zone' && ys.a[f.k] === undefined) ys.a[f.k] = myZone();
+      if (f.k === 'Mentoring languages' && ys.a[f.k] === undefined && filled('Languages')) ys.a[f.k] = ys.a.Languages;
+      let v = ys.a[f.k];
+      const k = kind(f);
+      if (k === 'many') {
+        const m = sendsText(f) ? manyOf(f, v) || { list: [], other: '' } : { list: v || [], other: '' };
+        document.querySelectorAll(`#${id} .tick`).forEach((b) => b.setAttribute('aria-pressed', String(m.list.includes(b.dataset.v))));
+        if (f.otherBox) { const o = document.getElementById(`${id}-o`); o.value = m.other; o.parentElement.hidden = !m.list.includes('Other'); }
         countMany(f);
-      } else if (f.type === 'one') {
+      } else if (k === 'grid') {
+        const sel = gridOf(v) || {};
+        document.querySelectorAll(`#${id} .ys-cell`).forEach((b) => b.setAttribute('aria-pressed', String((sel[b.dataset.d] || []).includes(b.dataset.t))));
+      } else if (k === 'select' || k === 'pick' || k === 'picks' || k === 'place') {
+        const [city, country] = k === 'place' ? splitPlace(v) : ['', ''];
+        const el = document.getElementById(k === 'place' ? `${id}-c` : id);
+        const want = k === 'picks' ? (el.dataset.keep ? [] : splitList(v)) : k === 'place' ? (country ? [country] : []) : v ? [String(v)] : [];
+        const list = k === 'select' ? f.opts.map((o) => ({ v: o })) : listOf(f);
+        // An answer typed before the list existed stays, as its own option.
+        const vals = want.map((w) => { const hit = k === 'select' ? list.find((o) => o.v === w) : findOpt(f, list, w); if (hit) return hit.v; const o = document.createElement('option'); o.value = w; o.textContent = w; el.appendChild(o); return w; });
+        [...el.options].forEach((o) => { o.selected = vals.includes(o.value); });
+        if (k === 'pick' && vals[0] && vals[0] !== v) ys.a[f.k] = vals[0]; // a time zone saved in another season gets today's offset
+        if (k === 'picks') el.dataset.order = JSON.stringify(vals);
+        if (k === 'place') document.getElementById(`${id}-t`).value = city;
+      } else if (k === 'one') {
         document.querySelectorAll(`#${id} input`).forEach((r) => { r.checked = r.value === v; });
         document.querySelectorAll(`#${id} .opt`).forEach((b) => { const on = b.dataset.v === v; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); });
-      } else if (f.type === 'bool') {
+      } else if (k === 'bool') {
         document.getElementById(id).checked = v === true;
       } else if (f.type === 'scale') {
         const el = document.getElementById(id);
@@ -279,9 +408,6 @@ const StoryView = (h) => {
         sayScale(el, f);
       } else {
         const el = document.getElementById(id);
-        if (f.k === 'Time zone' && v === undefined) { ys.a[f.k] = myZone(); }
-        // Never ask twice: the languages you mentor in start as the languages you speak.
-        if (f.k === 'Mentoring languages' && v === undefined && filled('Languages')) { ys.a[f.k] = ys.a.Languages; }
         el.value = ys.a[f.k] ?? '';
         if (f.type === 'long') grow(el);
       }
@@ -301,8 +427,26 @@ const StoryView = (h) => {
   const readIn = () => {
     if (ys.i < 1 || ys.i > COUNT) return;
     pageFields(ys.i, ys.p).forEach((f) => {
-      const el = document.getElementById(idOf(f.k));
-      if (!el || f.type === 'many' || f.type === 'one') return;
+      const k = kind(f);
+      const id = idOf(f.k);
+      if (k === 'many' && f.otherBox) { const o = document.getElementById(`${id}-o`); const m = manyOf(f, ys.a[f.k]); if (o && m) ys.a[f.k] = textOf(f, m.list, o.value); return; }
+      if (k === 'place') {
+        const c = document.getElementById(`${id}-c`); const t = document.getElementById(`${id}-t`);
+        // "City, Country"; with no city yet it is ", Country", so a lone city is never read back as a country.
+        const city = t.value.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+        if (c && t) ys.a[f.k] = c.value ? `${city}, ${c.value}` : city;
+        return;
+      }
+      const el = document.getElementById(id);
+      if (!el || k === 'many' || k === 'one' || k === 'grid') return;
+      if (k === 'picks') {
+        const vals = el.tomselect ? el.tomselect.getValue() : [...el.selectedOptions].map((o) => o.value);
+        if (el.dataset.keep && !vals.length) return; // the earlier typed answer stays until something is picked
+        delete el.dataset.keep;
+        const note = document.getElementById(`${id}-w`); if (note) note.remove();
+        ys.a[f.k] = vals.join(', ');
+        return;
+      }
       if (f.type === 'bool') ys.a[f.k] = el.checked;
       else if (f.type === 'scale') ys.a[f.k] = Number(el.value);
       else ys.a[f.k] = el.value;
@@ -331,12 +475,16 @@ const StoryView = (h) => {
       if (f.k === 'Consent: plot twists used for matching') return plotShared() && v !== true ? 'Tick this to share these, or leave the section empty.' : '';
       return '';
     }
-    if (blank) return f.req ? (f.type === 'many' || f.type === 'one' ? 'Choose at least one.' : 'Please fill this in.') : '';
-    if (f.type === 'many' && f.max && v.length > f.max) return `Pick up to ${f.max === 5 ? 'five' : 'three'}.`;
+    if (kind(f) === 'place' && f.req) {
+      const [city, country] = splitPlace(v);
+      if (!country || !city) return !country && !city ? 'Choose your country and add your city.' : !country ? 'Choose your country from the list.' : 'Add your city.';
+    }
+    if (blank) return f.req ? f.need || (['many', 'one', 'grid', 'picks'].includes(kind(f)) ? 'Choose at least one.' : kind(f) === 'pick' ? 'Choose one from the list.' : 'Please fill this in.') : '';
+    if (kind(f) === 'many' && f.max && v.length > f.max) return `Pick up to ${f.max === 5 ? 'five' : 'three'}.`;
     if (f.type === 'int') { const n = Number(v); if (!/^\d+$/.test(String(v).trim()) || n < f.min || n > f.max) return `Enter a whole number from ${f.min} to ${f.max}.`; }
     if (f.type === 'date' && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || +v.slice(0, 4) < 2020 || +v.slice(0, 4) > 2040 || Number.isNaN(Date.parse(v)))) return 'Enter a date between 2020 and 2040.';
-    if (f.type === 'text' && String(v).trim().length > LINE) return `Keep this under ${LINE} characters.`;
-    if (f.type === 'long' && String(v).trim().length > LONG) return `Keep this under ${LONG} characters.`;
+    if (f.type === 'text' && String(sendOf(f)).trim().length > LINE) return `Keep this under ${LINE} characters.`;
+    if (f.type === 'long' && String(sendOf(f)).trim().length > LONG) return `Keep this under ${LONG} characters.`;
     // The server's checks run again on send; an answer it refused is marked here until it is changed.
     const sv = ys.server[f.k];
     if (sv) return { too_long: 'This answer is too long.', too_many: 'Too many picked.', number: 'Enter a whole number in the range shown.', date: 'Enter a real date.', required: 'Please fill this in.' }[sv] || 'Please check this answer.';
@@ -350,9 +498,21 @@ const StoryView = (h) => {
     let first = null;
     pageFields(ys.i, ys.p).forEach((f) => { const msg = problem(f); setErr(idOf(f.k), msg); if (msg && !first) first = f; });
     if (first) {
-      const el = document.getElementById(idOf(first.k));
-      const target = el.tagName === 'FIELDSET' ? el.querySelector('button, input') : el;
-      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const id = idOf(first.k);
+      const el = document.getElementById(id);
+      // A list gets the focus without opening, so the first tap on it opens it (instead of closing a list that popped up).
+      const focusOf = (x) => {
+        const ts = x && x.tomselect;
+        if (!ts) return x;
+        const was = ts.settings.openOnFocus;
+        ts.settings.openOnFocus = false;
+        setTimeout(() => { ts.settings.openOnFocus = was; }, 60);
+        return ts.control_input;
+      };
+      let target;
+      if (kind(first) === 'place') { const c = document.getElementById(`${id}-c`); target = focusOf(c.value ? document.getElementById(`${id}-t`) : c); }
+      else target = el.tagName === 'FIELDSET' ? el.querySelector('button, input') : focusOf(el);
+      el.closest('.ys-f').scrollIntoView({ block: 'center', behavior: 'instant' });
       if (target) target.focus({ preventScroll: true });
     }
     return !first;
@@ -364,7 +524,7 @@ const StoryView = (h) => {
     ALL.forEach((f) => {
       if (!filled(f.k) && f.type !== 'bool') return;
       if (f.showIf && !(ys.a[f.showIf[0]] || []).includes(f.showIf[1])) return;
-      let v = ys.a[f.k];
+      let v = sendOf(f);
       if (f.type === 'bool') { if (v === true) out[f.k] = true; return; }
       if (f.type === 'int') v = Number(v);
       if (typeof v === 'string') v = v.trim();
@@ -377,13 +537,101 @@ const StoryView = (h) => {
     return out;
   };
 
+  /* ---------- Searchable lists: Tom Select 2.7.0 (vendor/, Apache-2.0), loaded only for this questionnaire ---------- */
+  // Plain drop-downs are drawn first and work on their own; the library turns them into search boxes once it arrives.
+  const VENDOR = 'vendor/tom-select-2.7.0/';
+  let tsLoad = null;
+  const loadLists = () => {
+    if (window.TomSelect) return Promise.resolve(true);
+    if (!tsLoad) {
+      tsLoad = new Promise((res) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet'; css.href = `${VENDOR}tom-select.min.css`;
+        document.head.prepend(css);
+        const js = document.createElement('script');
+        js.src = `${VENDOR}tom-select.popular.min.js`;
+        js.onload = () => res(Boolean(window.TomSelect));
+        js.onerror = () => res(false);
+        document.head.appendChild(js);
+      });
+    }
+    return tsLoad;
+  };
+  // Languages: a few one-tap suggestions, the device's own languages first.
+  const SUGG = ['English', 'Mandarin Chinese', 'Spanish', 'Hindi', 'Arabic', 'French'];
+  const sugg = () => {
+    document.querySelectorAll('#ysBox .ys-sugg').forEach((sb) => {
+      const sel = sb.parentElement.querySelector('select.ys-pick');
+      const chosen = sel.tomselect ? sel.tomselect.getValue() : [...sel.selectedOptions].map((o) => o.value);
+      const dev = [...(navigator.languages || [navigator.language || ''])].map((c) => (window.YS_LANG_CODE || {})[String(c).toLowerCase().split('-')[0]]).filter(Boolean);
+      const list = [...new Set([...dev, ...SUGG])].filter((x) => !chosen.includes(x)).slice(0, 4);
+      sb.innerHTML = list.length ? `<span aria-hidden="true">Suggestions</span>${list.map((x) => `<button type="button" data-v="${esc(x)}" aria-label="Add ${esc(x)}"><span aria-hidden="true">+</span> ${esc(x)}</button>`).join('')}` : '';
+    });
+  };
+  // Phones: an open list moves its box up, so the list is not hidden behind the keyboard or the Continue bar.
+  const roomFor = (ts) => {
+    if (window.innerWidth > 600) return;
+    const r = ts.wrapper.getBoundingClientRect();
+    const bar = document.querySelector('#ysBox .mf-act');
+    if ((bar ? bar.getBoundingClientRect().top : window.innerHeight) - r.bottom >= 240) return;
+    document.body.classList.add('ys-listing');
+    window.scrollBy({ top: r.top - 84, behavior: 'instant' });
+  };
+  const enhance = () => {
+    sugg();
+    const sels = [...document.querySelectorAll('#ysBox select.ys-pick')].filter((x) => !x.tomselect);
+    if (!sels.length) return;
+    loadLists().then((ready) => {
+      if (!ready) return;
+      sels.forEach((sel) => {
+        if (!document.body.contains(sel) || sel.tomselect) return;
+        const f = byKey[sel.closest('.ys-f').dataset.k];
+        const many = sel.dataset.pick === 'many';
+        const ts = new window.TomSelect(sel, {
+          maxOptions: null,
+          maxItems: many ? maxOf(f) : 1,
+          create: f.create ? (input) => { const v = cleanBit(input).slice(0, capOf(f)).trim(); return v ? { value: v, text: v } : false; } : false,
+          createOnBlur: false,
+          persist: false,
+          plugins: many ? ['remove_button'] : [],
+          searchField: [{ field: 'text', weight: 1 }, { field: 'also', weight: 2 }], // "UK" finds United Kingdom before Ukraine
+          refreshThrottle: 0, // short lists: filter on every key, so a quick Enter picks what you typed
+          closeAfterSelect: true,
+          hideSelected: many,
+          placeholder: 'Type to search',
+          render: {
+            option_create: (d, e) => `<div class="create">Add “${e(d.input)}”</div>`,
+            no_results: () => '<div class="no-results">Not on the list. Check the spelling.</div>',
+          },
+          onItemAdd: () => { ts.pickedAt = performance.now(); },
+          onDropdownOpen: () => roomFor(ts),
+          onDropdownClose: () => document.body.classList.remove('ys-listing'),
+          onChange: () => { delete ys.server[f.k]; readIn(); if (!problem(f)) setErr(kind(f) === 'place' ? idOf(f.k) : sel.id, ''); sugg(); },
+        });
+        // Tom Select finishes a focus on a timer; if an answer was picked before that timer ran (a quick tap on a slow phone),
+        // the timer would open the list again over the page. Skip that one late reopen, nothing else.
+        const lateFocus = ts.onFocus;
+        ts.hook('before', 'focus', () => { ts.focusAt = performance.now(); });
+        ts.hook('instead', 'onFocus', (e) => {
+          if (!e && (ts.pickedAt || -1) >= (ts.focusAt || 0)) { ts.isFocused = true; ts.refreshState(); return; }
+          lateFocus.call(ts, e);
+        });
+        // Errors are read out from the box people actually type in.
+        ts.control_input.setAttribute('aria-describedby', `${idOf(f.k)}-e`);
+        if (many && sel.dataset.order) { try { ts.setValue(JSON.parse(sel.dataset.order), true); } catch (e) { /* keep the list order */ } }
+      });
+    });
+  };
+
   /* ---------- Moving ---------- */
   const draw = (focus = true) => {
     const b = box();
     if (!b) return;
     b.innerHTML = body();
     b.dataset.step = ys.i === 0 ? 'welcome' : ys.i <= COUNT ? `s${ys.i}p${ys.p + 1}` : ys.i === REVIEW ? 'review' : 'done';
+    document.body.classList.remove('ys-listing');
     fillIn();
+    enhance();
     const route = document.getElementById('ysRoute');
     const to = atPage();
     if (route) requestAnimationFrame(() => requestAnimationFrame(() => route.style.setProperty('--p', to.toFixed(4))));
@@ -479,6 +727,8 @@ const StoryView = (h) => {
       try { const n = sessionStorage.getItem(SENT_KEY); if (n !== null) { ys = { ...fresh(), i: DONE, name: n }; sessionStorage.removeItem(SENT_KEY); draw(false); } } catch (e) { /* fine */ }
     }
     fillIn();
+    enhance();
+    loadLists(); // fetched early, so the lists are ready by the first page that needs them
     h.watchBar(box().querySelector('.mf-end'));
     const b = box();
     b.addEventListener('click', (e) => {
@@ -493,11 +743,37 @@ const StoryView = (h) => {
       if (t.closest('#ysSend')) { send(); return; }
       const ed = t.closest('[data-edit]');
       if (ed) { const n = Number(ed.dataset.edit); ys.back = true; ys.err = ''; goTo(n, badPage(n)); if (ys.bad.includes(ys.i)) showErrors(); return; }
+      const sg = t.closest('.ys-sugg button');
+      if (sg) {
+        const sel = sg.closest('.fld').querySelector('select.ys-pick');
+        if (sel.tomselect) sel.tomselect.addItem(sg.dataset.v);
+        else { [...sel.options].forEach((o) => { if (o.value === sg.dataset.v) o.selected = true; }); readIn(); sugg(); }
+        return;
+      }
+      const cell = t.closest('.ys-cell');
+      if (cell) {
+        const fs = cell.closest('fieldset');
+        const f = ALL[Number(fs.id.slice(2))];
+        const sel = gridOf(ys.a[f.k]) || {};
+        const was = sel[cell.dataset.d] || [];
+        sel[cell.dataset.d] = was.includes(cell.dataset.t) ? was.filter((x) => x !== cell.dataset.t) : [...was, cell.dataset.t];
+        ys.a[f.k] = gridText(sel);
+        cell.setAttribute('aria-pressed', String(sel[cell.dataset.d].includes(cell.dataset.t)));
+        const note = document.getElementById(`${fs.id}-w`);
+        if (note) note.remove();
+        delete ys.server[f.k];
+        if (!problem(f)) setErr(fs.id, '');
+        save();
+        return;
+      }
       const tk = t.closest('.ys-many .tick');
       if (tk) {
         const fs = tk.closest('fieldset');
         const f = ALL[Number(fs.id.slice(2))];
-        let list = ys.a[f.k] || [];
+        const asText = sendsText(f);
+        const otherIn = f.otherBox ? document.getElementById(`${fs.id}-o`) : null;
+        let list = asText ? (manyOf(f, ys.a[f.k]) || { list: [] }).list : ys.a[f.k] || [];
+        { const note = document.getElementById(`${fs.id}-w`); if (note) note.remove(); }
         const v = tk.dataset.v;
         if (list.includes(v)) list = list.filter((x) => x !== v);
         else if (f.alone && v === f.alone) list = [v];
@@ -505,7 +781,7 @@ const StoryView = (h) => {
           if (f.max && list.length >= f.max) { const lim = document.getElementById('ysLimit'); if (lim) lim.textContent = `You can pick up to ${f.max}. Untick one to choose another.`; setErr(fs.id, `You can pick up to ${f.max === 5 ? 'five' : 'three'}. Untick one to choose another.`); return; }
           list = [...list.filter((x) => x !== f.alone), v];
         }
-        ys.a[f.k] = list;
+        ys.a[f.k] = asText ? textOf(f, list, otherIn ? otherIn.value : '') : list;
         delete ys.server[f.k];
         { const lim = document.getElementById('ysLimit'); if (lim) lim.textContent = ''; }
         fs.querySelectorAll('.tick').forEach((x) => x.setAttribute('aria-pressed', String(list.includes(x.dataset.v))));
@@ -513,6 +789,7 @@ const StoryView = (h) => {
         if (!problem(f)) setErr(fs.id, '');
         // "Other" opens its own box.
         if (f.other) { const o = b.querySelector(`.ys-f[data-k="${CSS.escape(f.other)}"]`); if (o) o.hidden = !list.includes('Other'); }
+        if (otherIn) { otherIn.parentElement.hidden = !list.includes('Other'); if (v === 'Other' && list.includes('Other')) otherIn.focus(); }
         save();
       }
     });
@@ -521,6 +798,7 @@ const StoryView = (h) => {
       if (t.type === 'radio') { const f = ALL[Number(t.name.slice(2))]; ys.a[f.k] = t.value; delete ys.server[f.k]; setErr(t.name, ''); save(); return; }
       if (t.id === 'ysOk') { ys.a['Consent: used for matching'] = t.checked; if (t.checked) document.getElementById('ysOk-e').textContent = ''; save(); return; }
       readIn();
+      if (/^ys\d+-c$/.test(t.id)) { const fc = ALL[Number(t.id.slice(2, -2))]; if (fc && !problem(fc)) setErr(idOf(fc.k), ''); return; }
       const f = ALL[Number((t.id || '').slice(2))];
       if (f && t.getAttribute('aria-invalid') === 'true' && !problem(f)) setErr(t.id, '');
     });
@@ -529,6 +807,8 @@ const StoryView = (h) => {
       if (t.tagName === 'TEXTAREA') grow(t);
       if (t.type === 'range') { const f = ALL[Number(t.id.slice(2))]; sayScale(t, f); }
       if (/^ys\d+$/.test(t.id)) { const f = ALL[Number(t.id.slice(2))]; if (f) delete ys.server[f.k]; readIn(); }
+      // The city box and an "Other" box save as you type too.
+      if (/^ys\d+-[to]$/.test(t.id)) { const f = ALL[Number(t.id.slice(2).split('-')[0])]; delete ys.server[f.k]; readIn(); if (t.id.endsWith('-t') && !problem(f)) setErr(idOf(f.k), ''); }
     });
   };
 

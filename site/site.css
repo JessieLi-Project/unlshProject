@@ -111,8 +111,15 @@
 .fld input:focus-visible, .fld select:focus-visible, .fld textarea:focus-visible { outline-offset: 1px; border-color: var(--brand); }
 .fld [aria-invalid="true"] { border-color: #b3261e; box-shadow: inset 0 0 0 1px #b3261e; }
 .err { color: #b3261e; font-size: 15px; font-weight: 500; }
+/* One form standard (18 Dec): "(optional)" in the label, small sub-labels inside a group, day / month / year for dates. */
+.f-opt { font-weight: 400; color: var(--ink-2); }
+.fld .f-sub { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.dob-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) 100px; gap: 10px; margin-top: 4px; }
+.dob-row .fld { gap: 4px; }
+.fld.dob[aria-invalid="true"] input, .fld.dob[aria-invalid="true"] select { border-color: #b3261e; box-shadow: inset 0 0 0 1px #b3261e; }
 .err:empty { display: none; }
-fieldset.fld { border: 0; padding: 0; margin: 0; }
+fieldset.fld { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset.fld > legend { padding: 0; } /* group labels line up with every other label */
 .picks { display: grid; gap: 8px; }
 .pick { display: flex; gap: 14px; align-items: center; min-height: 64px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; cursor: pointer; }
 .pick input { width: 20px; height: 20px; accent-color: var(--brand); flex: none; }
