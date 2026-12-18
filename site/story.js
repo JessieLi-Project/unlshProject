@@ -165,8 +165,13 @@ const StoryView = (h) => {
     const t = String(v || '').trim();
     const at = t.lastIndexOf(', ');
     const c = at >= 0 ? t.slice(at + 2) : t;
-    return (window.YS_COUNTRIES || []).includes(c) ? [at >= 0 ? t.slice(0, at) : '', c] : [t, ''];
+    return at >= 0 && (window.YS_COUNTRIES || []).includes(c) ? [t.slice(0, at), c] : [t, ''];
   };
+  // Multi-pick limits: an answer sent as one line (200 characters on the server) holds up to 6 short picks.
+  const capOf = (f) => (f.type === 'text' ? 30 : 60);
+  const maxOf = (f) => (f.type === 'text' ? 6 : 12);
+  // An answer typed before the list existed that does not read as a list stays whole until something is picked.
+  const keepWhole = (f, v) => { const parts = splitList(v); return parts.length > maxOf(f) || parts.some((x) => x.length > capOf(f)); };
   const cleanBit = (x) => String(x || '').replace(/[,;]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
   // Chips kept and sent as text: in the list's own order, "Other" with its words ("Email, Other: Signal").
   const textOf = (f, list, other = '') => f.opts.filter((o) => list.includes(o)).map((o) => (o === 'Other' && f.otherBox && cleanBit(other) ? `Other: ${cleanBit(other)}` : o)).join(', ');
@@ -257,7 +262,8 @@ const StoryView = (h) => {
     }
     if (k === 'pick' || k === 'picks') {
       const many = k === 'picks';
-      return wrap(`<div class="fld ys-pickf"><label for="${id}">${label(f)}</label><select id="${id}" class="ys-pick" data-pick="${many ? 'many' : 'one'}"${many ? ' multiple' : ''} aria-describedby="${id}-e">${many ? '' : choose}${listOf(f).map(optHtml).join('')}</select>${f.sugg ? `<div class="ys-sugg" id="${id}-s" aria-label="Suggestions"></div>` : ''}<p class="err" id="${id}-e" role="alert"></p></div>`);
+      const old = many && v && keepWhole(f, v);
+      return wrap(`<div class="fld ys-pickf"><label for="${id}">${label(f)}</label>${old ? was(v) : ''}<select id="${id}" class="ys-pick" data-pick="${many ? 'many' : 'one'}"${many ? ' multiple' : ''}${old ? ' data-keep="1"' : ''} aria-describedby="${id}-e">${many ? '' : choose}${listOf(f).map(optHtml).join('')}</select>${f.sugg ? `<div class="ys-sugg" id="${id}-s" role="group" aria-label="Suggestions"></div>` : ''}<p class="err" id="${id}-e" role="alert"></p></div>`);
     }
     if (k === 'place') {
       return wrap(`<fieldset class="fld ys-place" id="${id}" aria-describedby="${id}-e"><legend>${label(f)}</legend><div class="ys-two">
@@ -383,7 +389,7 @@ const StoryView = (h) => {
       } else if (k === 'select' || k === 'pick' || k === 'picks' || k === 'place') {
         const [city, country] = k === 'place' ? splitPlace(v) : ['', ''];
         const el = document.getElementById(k === 'place' ? `${id}-c` : id);
-        const want = k === 'picks' ? splitList(v) : k === 'place' ? (country ? [country] : []) : v ? [String(v)] : [];
+        const want = k === 'picks' ? (el.dataset.keep ? [] : splitList(v)) : k === 'place' ? (country ? [country] : []) : v ? [String(v)] : [];
         const list = k === 'select' ? f.opts.map((o) => ({ v: o })) : listOf(f);
         // An answer typed before the list existed stays, as its own option.
         const vals = want.map((w) => { const hit = k === 'select' ? list.find((o) => o.v === w) : findOpt(f, list, w); if (hit) return hit.v; const o = document.createElement('option'); o.value = w; o.textContent = w; el.appendChild(o); return w; });
@@ -426,12 +432,21 @@ const StoryView = (h) => {
       if (k === 'many' && f.otherBox) { const o = document.getElementById(`${id}-o`); const m = manyOf(f, ys.a[f.k]); if (o && m) ys.a[f.k] = textOf(f, m.list, o.value); return; }
       if (k === 'place') {
         const c = document.getElementById(`${id}-c`); const t = document.getElementById(`${id}-t`);
-        if (c && t) ys.a[f.k] = [t.value.replace(/,/g, ' ').replace(/\s+/g, ' ').trim(), c.value].filter(Boolean).join(', ');
+        // "City, Country"; with no city yet it is ", Country", so a lone city is never read back as a country.
+        const city = t.value.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+        if (c && t) ys.a[f.k] = c.value ? `${city}, ${c.value}` : city;
         return;
       }
       const el = document.getElementById(id);
       if (!el || k === 'many' || k === 'one' || k === 'grid') return;
-      if (k === 'picks') { ys.a[f.k] = (el.tomselect ? el.tomselect.getValue() : [...el.selectedOptions].map((o) => o.value)).join(', '); return; }
+      if (k === 'picks') {
+        const vals = el.tomselect ? el.tomselect.getValue() : [...el.selectedOptions].map((o) => o.value);
+        if (el.dataset.keep && !vals.length) return; // the earlier typed answer stays until something is picked
+        delete el.dataset.keep;
+        const note = document.getElementById(`${id}-w`); if (note) note.remove();
+        ys.a[f.k] = vals.join(', ');
+        return;
+      }
       if (f.type === 'bool') ys.a[f.k] = el.checked;
       else if (f.type === 'scale') ys.a[f.k] = Number(el.value);
       else ys.a[f.k] = el.value;
@@ -550,7 +565,7 @@ const StoryView = (h) => {
       const chosen = sel.tomselect ? sel.tomselect.getValue() : [...sel.selectedOptions].map((o) => o.value);
       const dev = [...(navigator.languages || [navigator.language || ''])].map((c) => (window.YS_LANG_CODE || {})[String(c).toLowerCase().split('-')[0]]).filter(Boolean);
       const list = [...new Set([...dev, ...SUGG])].filter((x) => !chosen.includes(x)).slice(0, 4);
-      sb.innerHTML = list.length ? `<span>Suggestions</span>${list.map((x) => `<button type="button" data-v="${esc(x)}"><span aria-hidden="true">+</span> ${esc(x)}</button>`).join('')}` : '';
+      sb.innerHTML = list.length ? `<span aria-hidden="true">Suggestions</span>${list.map((x) => `<button type="button" data-v="${esc(x)}" aria-label="Add ${esc(x)}"><span aria-hidden="true">+</span> ${esc(x)}</button>`).join('')}` : '';
     });
   };
   // Phones: an open list moves its box up, so the list is not hidden behind the keyboard or the Continue bar.
@@ -574,8 +589,8 @@ const StoryView = (h) => {
         const many = sel.dataset.pick === 'many';
         const ts = new window.TomSelect(sel, {
           maxOptions: null,
-          maxItems: many ? 12 : 1,
-          create: f.create ? (input) => { const v = cleanBit(input); return v ? { value: v, text: v } : false; } : false,
+          maxItems: many ? maxOf(f) : 1,
+          create: f.create ? (input) => { const v = cleanBit(input).slice(0, capOf(f)).trim(); return v ? { value: v, text: v } : false; } : false,
           createOnBlur: false,
           persist: false,
           plugins: many ? ['remove_button'] : [],
@@ -601,6 +616,8 @@ const StoryView = (h) => {
           if (!e && (ts.pickedAt || -1) >= (ts.focusAt || 0)) { ts.isFocused = true; ts.refreshState(); return; }
           lateFocus.call(ts, e);
         });
+        // Errors are read out from the box people actually type in.
+        ts.control_input.setAttribute('aria-describedby', `${idOf(f.k)}-e`);
         if (many && sel.dataset.order) { try { ts.setValue(JSON.parse(sel.dataset.order), true); } catch (e) { /* keep the list order */ } }
       });
     });
@@ -781,6 +798,7 @@ const StoryView = (h) => {
       if (t.type === 'radio') { const f = ALL[Number(t.name.slice(2))]; ys.a[f.k] = t.value; delete ys.server[f.k]; setErr(t.name, ''); save(); return; }
       if (t.id === 'ysOk') { ys.a['Consent: used for matching'] = t.checked; if (t.checked) document.getElementById('ysOk-e').textContent = ''; save(); return; }
       readIn();
+      if (/^ys\d+-c$/.test(t.id)) { const fc = ALL[Number(t.id.slice(2, -2))]; if (fc && !problem(fc)) setErr(idOf(fc.k), ''); return; }
       const f = ALL[Number((t.id || '').slice(2))];
       if (f && t.getAttribute('aria-invalid') === 'true' && !problem(f)) setErr(t.id, '');
     });
