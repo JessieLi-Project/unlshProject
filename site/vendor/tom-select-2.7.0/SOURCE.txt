@@ -1,0 +1,5 @@
+Tom Select 2.7.0 (Apache-2.0), https://github.com/orchidjs/tom-select
+From the npm registry tarball tom-select-2.7.0.tgz, integrity
+sha512-i/iuTfrzYfGPAILfgPdU9/CCSm8XcnomjO2bHjAcFQPV7od0ghVngjaMfB5x5Agkrpe+49/tK6soegrwWyi6Lg== (checked 18 Dec 2026).
+Files unchanged: dist/js/tom-select.popular.min.js, dist/css/tom-select.min.css.
+Scanned: no fetch, XHR, eval, cookies or storage calls.

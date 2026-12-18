@@ -400,7 +400,7 @@ body:is([data-page="match"], [data-page="your-story"]) { background: var(--paper
 .ys-form { display: grid; gap: 18px; }
 .ys-f[hidden] { display: none; }
 .ys-f > fieldset { width: 100%; min-width: 0; }
-.ys-opt { font-weight: 400; color: var(--ink-2); }
+
 .ys-form .fld small { line-height: 1.45; }
 .ys-under { margin-left: 34px; }
 .ys-many .ticks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
@@ -451,3 +451,48 @@ fieldset.is-bad .ys-radios { outline: 2px solid #b3261e; outline-offset: 6px; bo
   .ys-cta .btn { width: 100%; }
 }
 .icards + .soon { margin-top: 24px; max-width: 72ch; background: var(--tint); }
+
+/* ---------- Structured answers (18 Dec): searchable lists, drop-downs, a times grid ----------
+   Every box keeps the one form standard: 48px tall, 10px corners, the same border, 16px text (no iPhone zoom), the same focus ring and red error edge. */
+.ys .ts-wrapper { width: 100%; }
+.ys .ts-wrapper .ts-control { min-height: 48px; padding: 7px 40px 7px 14px; border: 1px solid color-mix(in srgb, var(--ink) 35%, var(--paper)); border-radius: 10px; background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%230b1a33' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 16px center; font: 400 16px/1.4 var(--text); color: var(--ink); box-shadow: none; align-items: center; gap: 6px; cursor: text; }
+.ys .fld .ts-control input { font: 400 16px/1.4 var(--text); min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 0; background: none; width: auto; min-width: 6ch; flex: 1 1 60px; color: var(--ink); box-shadow: none; outline: 0; }
+.ys .fld .ts-control input::placeholder { color: var(--ink-2); opacity: .85; }
+.ys .ts-wrapper.focus .ts-control { border-color: var(--brand); outline: 3px solid var(--brand); outline-offset: 1px; }
+.ys .ts-wrapper.single .ts-control > .item { font-size: 16px; }
+.ys .ts-wrapper.multi.has-items .ts-control { padding: 6px 40px 6px 8px; }
+.ys .ts-wrapper.multi .ts-control > .item { display: inline-flex; align-items: center; margin: 0; padding: 3px 2px 3px 12px; border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--paper)); border-radius: 999px; background: var(--tint); color: var(--ink); font-size: 15px; font-weight: 500; line-height: 1.3; }
+.ys .ts-wrapper.plugin-remove_button .item .remove { position: relative; display: inline-grid; place-items: center; width: 26px; height: 26px; margin-left: 2px; padding: 0; border: 0; border-radius: 50%; color: var(--ink-2); font-size: 18px; line-height: 1; text-decoration: none; }
+.ys .ts-wrapper.plugin-remove_button .item .remove::after { content: ""; position: absolute; inset: -9px; } /* 44px to tap */
+.ys .ts-dropdown { z-index: 40; margin-top: 6px; border: 1px solid color-mix(in srgb, var(--ink) 18%, var(--paper)); border-radius: 12px; background: var(--paper); box-shadow: var(--shadow); color: var(--ink); overflow: hidden; }
+.ys .ts-dropdown .ts-dropdown-content { max-height: min(280px, 42vh); padding: 4px; overscroll-behavior: contain; }
+.ys .ts-dropdown .option, .ys .ts-dropdown .create, .ys .ts-dropdown .no-results { display: flex; align-items: center; min-height: 44px; padding: 10px 12px; border-radius: 8px; font-size: 16px; cursor: pointer; }
+.ys .ts-dropdown .active { background: var(--tint); color: var(--ink); }
+.ys .ts-dropdown .create { color: var(--brand); font-weight: 600; }
+.ys .ts-dropdown .no-results { color: var(--ink-2); cursor: default; }
+.ys .fld:has(> select[aria-invalid="true"]) .ts-control, .ys-place.is-bad .ts-control, .ys-place.is-bad .ys-city { border-color: #b3261e; box-shadow: inset 0 0 0 1px #b3261e; }
+.ys select.ys-pick[multiple] { height: 112px; padding: 6px; background-image: none; } /* only if the search library could not load */
+.ys-listing #ysBox .ys-form { padding-bottom: 60vh; } /* room for an open list to sit above the keyboard */
+.ys-two { display: grid; gap: 10px; }
+@media (min-width: 601px) { .ys-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.ys-sugg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.ys-sugg:empty { display: none; }
+.ys-sugg > span { margin-right: 2px; font-size: 14px; color: var(--ink-2); }
+.ys-sugg button { min-height: 44px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--ink) 25%, var(--paper)); border-radius: 999px; background: var(--paper); color: var(--ink); font: 500 15px/1 var(--text); cursor: pointer; transition: border-color 150ms ease, transform 160ms var(--ease-out); }
+.ys-sugg button:active { transform: scale(.97); }
+.ys-gt { display: grid; grid-template-columns: 48px repeat(3, minmax(0, 1fr)); gap: 4px 6px; align-items: center; margin-top: 2px; }
+.ys-gh { font-size: 13px; font-weight: 600; color: var(--ink-2); text-align: center; }
+.ys-gd { font-size: 15px; font-weight: 600; }
+.ys-cell { display: grid; place-items: center; height: 44px; border: 1px solid color-mix(in srgb, var(--ink) 28%, var(--paper)); border-radius: 10px; background: var(--paper); color: var(--on-brand); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out); }
+.ys-cell .i { width: 18px; height: 18px; stroke-width: 2.5; opacity: 0; transform: scale(.6); transition: opacity 150ms var(--ease-out), transform 180ms var(--ease-out); }
+.ys-cell[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); }
+.ys-cell[aria-pressed="true"] .i { opacity: 1; transform: none; }
+.ys-cell:active { transform: scale(.96); }
+.ys-grid.is-bad .ys-gt { outline: 2px solid #b3261e; outline-offset: 6px; border-radius: 8px; }
+.ys-was { margin: 2px 0 6px; padding: 8px 12px; border-radius: 8px; background: var(--tint); font-size: 14px; color: var(--ink-2); }
+.ys-otherf { margin-top: 10px; }
+@media (hover: hover) and (pointer: fine) {
+  .ys-cell:hover, .ys-sugg button:hover { border-color: var(--brand); }
+  .ys .ts-dropdown .option:hover { background: var(--tint); }
+}
+@media (prefers-reduced-motion: reduce) { .ys-cell, .ys-cell .i, .ys-sugg button { transition: none; } }
