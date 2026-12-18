@@ -126,8 +126,8 @@ fieldset.fld > legend { padding: 0; } /* group labels line up with every other l
 .pick span b { display: block; font-weight: 600; }
 .pick span small { color: var(--ink-2); font-size: 15px; }
 .pick:has(input:checked) { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
-.check { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; }
-.check input { width: 22px; height: 22px; margin-top: 1px; accent-color: var(--brand); flex: none; }
+.check { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; min-height: 44px; padding: 10px 0; margin: -10px 0; }
+.check input { width: 22px; height: 22px; min-height: 0; padding: 0; margin-top: 1px; accent-color: var(--brand); flex: none; }
 .note-box { display: flex; gap: 12px; padding: 16px; border-radius: 14px; background: var(--tint); font-size: 16px; }
 .note-box .i { color: var(--brand); margin-top: 2px; }
 .note-box[tabindex="-1"]:focus { outline: none; }

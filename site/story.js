@@ -29,7 +29,7 @@ var YS_SECTIONS = [
     { k: 'Plot twists', type: 'many', label: 'Moments that shaped you', other: 'Plot twists, other', opts: ['Not knowing career path', 'Choosing between opportunities', 'University or job rejection', 'Struggling for first job', 'Self-doubt or imposter syndrome', 'Financial challenges as student', 'Family or societal expectations', 'Fear of failure', 'Professional setback', 'Job loss or redundancy', 'Cultural differences', 'Adapting to new country', 'Building a network from scratch', 'Male- or female-dominated industry', 'Work-life balance', 'Burnout', 'Starting over', 'Leap of faith', 'Finding purpose', 'Other'] },
     { k: 'Plot twists, other', type: 'text', label: 'Other, in your words', showIf: ['Plot twists', 'Other'] },
     { k: 'Plot twists, deeper', type: 'long', label: 'A little deeper', hint: 'A setback that became a lesson, a mistake you’re grateful for, or what you wish someone had told you as a student.' },
-    { k: 'Consent: plot twists used for matching', type: 'bool', label: 'I’m happy for UN/SH to use what I share in this section to match me with students.', hint: 'Only needed if you share something here.' },
+    { k: 'Consent: plot twists used for matching', type: 'bool', label: 'Yes, UN/SH can use what I shared in this section to match me with students.', hint: 'Leave this unticked and nothing from this section is sent.' },
   ] },
   { n: '04', t: 'What makes you, you?', f: [
     { k: 'What makes you, you', type: 'long', req: true, label: 'What are you passionate about outside work?', hint: 'Travel, sport, music, art, food, nature, community, anything at all. Write as much or as little as you like.' },
@@ -238,7 +238,7 @@ const StoryView = (h) => {
   const label = (f) => (f.asTitle ? `<span class="sr">${esc(f.label)}</span>` : `${esc(f.label)}${f.req ? '' : ` ${opt}`}`);
   const fieldHtml = (f) => {
     const id = idOf(f.k);
-    const hidden = f.showIf && !(ys.a[f.showIf[0]] || []).includes(f.showIf[1]);
+    const hidden = off(f);
     const wrap = (html) => `<div class="ys-f" data-k="${esc(f.k)}"${hidden ? ' hidden' : ''}>${html}</div>`;
     if (!f.ui && f.type === 'text') return wrap(fld(id, label(f), 'text', `maxlength="${LINE}" autocomplete="${f.ac || 'off'}"`, f.hint ? esc(f.hint) : ''));
     if (!f.ui && f.type === 'long') return wrap(fld(id, label(f), 'textarea', `maxlength="${LONG}" rows="2"`, f.hint ? esc(f.hint) : ''));
@@ -342,10 +342,11 @@ const StoryView = (h) => {
   // A short line per section for the check page.
   const shown = (k) => { const v = sendOf(byKey[k]); return Array.isArray(v) ? v.join(', ') : v === true ? 'Yes' : String(v ?? ''); };
   const summary = (s) => {
-    const bits = s.f.filter((f) => f.type !== 'scale' && f.type !== 'bool' && filled(f.k) && !(f.showIf && !(ys.a[f.showIf[0]] || []).includes(f.showIf[1])))
+    const bits = s.f.filter((f) => f.type !== 'scale' && f.type !== 'bool' && filled(f.k) && !off(f))
       .map((f) => shown(f.k)).filter(Boolean);
     const scales = s.f.filter((f) => f.type === 'scale' && filled(f.k)).length;
     const text = bits.join(' · ');
+    if (s.n === '03' && plotHeld()) return `${esc(text.length > 110 ? `${text.slice(0, 107)}…` : text)} · <i>Not sent, as the permission is not ticked</i>`;
     return text ? esc(text.length > 160 ? `${text.slice(0, 157)}…` : text) + (scales ? ' · style set' : '') : scales ? 'Style set' : '<i>Nothing yet</i>';
   };
   const review = () => `<div class="mf-bar"><button class="mf-back" type="button" id="ysBack">${ic('left')}Back</button><span class="num">Last step</span></div>
@@ -473,11 +474,8 @@ const StoryView = (h) => {
     if (f.type === 'scale') return '';
     const el = document.getElementById(idOf(f.k));
     if (f.type === 'int' && el && el.validity && el.validity.badInput) return `Enter a whole number from ${f.min} to ${f.max}.`;
-    if (f.showIf && !(ys.a[f.showIf[0]] || []).includes(f.showIf[1])) return '';
-    if (f.type === 'bool') {
-      if (f.k === 'Consent: plot twists used for matching') return plotShared() && v !== true ? 'Tick this to share these, or leave the section empty.' : '';
-      return '';
-    }
+    if (off(f)) return '';
+    if (f.type === 'bool') return ''; // a permission tick is a choice, never a gate
     if (kind(f) === 'place' && f.req) {
       const [city, country] = splitPlace(v);
       if (!country || !city) return !country && !city ? 'Choose your country and add your city.' : !country ? 'Choose your country from the list.' : 'Add your city.';
@@ -493,7 +491,14 @@ const StoryView = (h) => {
     if (sv) return { too_long: 'This answer is too long.', too_many: 'Too many picked.', number: 'Enter a whole number in the range shown.', date: 'Enter a real date.', required: 'Please fill this in.' }[sv] || 'Please check this answer.';
     return '';
   };
-  const plotShared = () => ['Plot twists', 'Plot twists, deeper'].some(filled) || ((ys.a['Plot twists'] || []).includes('Other') && filled('Plot twists, other'));
+  // Section 3's permission tick shows only once something in the section is shared; unticked, the section is not sent.
+  const PLOT_OK = 'Consent: plot twists used for matching';
+  const PLOT = ['Plot twists', 'Plot twists, other', 'Plot twists, deeper'];
+  const off = (f) => Boolean((f.showIf && !(ys.a[f.showIf[0]] || []).includes(f.showIf[1])) || (f.k === PLOT_OK && !plotShared()));
+  const plotHeld = () => plotShared() && ys.a[PLOT_OK] !== true;
+  const syncPlot = () => { const w = box() && box().querySelector(`.ys-f[data-k="${CSS.escape(PLOT_OK)}"]`); if (w) w.hidden = !plotShared(); };
+  const said = (k) => filled(k) && !(typeof ys.a[k] === 'string' && !ys.a[k].trim()); // spaces alone are not sharing
+  const plotShared = () => ['Plot twists', 'Plot twists, deeper'].some(said) || ((ys.a['Plot twists'] || []).includes('Other') && said('Plot twists, other'));
   const checkSection = (n) => YS_SECTIONS[n - 1].f.every((f) => !problem(f));
   // The first page of a section with something to fix (the first page when all is well).
   const badPage = (n) => Math.max(0, pagesOf(n).findIndex((pg) => pg.k.some((k) => problem(byKey[k]))));
@@ -526,7 +531,7 @@ const StoryView = (h) => {
     const out = {};
     ALL.forEach((f) => {
       if (!filled(f.k) && f.type !== 'bool') return;
-      if (f.showIf && !(ys.a[f.showIf[0]] || []).includes(f.showIf[1])) return;
+      if (off(f)) return;
       let v = sendOf(f);
       if (f.type === 'bool') { if (v === true) out[f.k] = true; return; }
       if (f.type === 'int') v = Number(v);
@@ -534,7 +539,8 @@ const StoryView = (h) => {
       if (v === '') return;
       out[f.k] = v;
     });
-    if (!plotShared()) delete out['Consent: plot twists used for matching'];
+    if (!plotShared()) delete out[PLOT_OK];
+    else if (plotHeld()) [...PLOT, PLOT_OK].forEach((k) => delete out[k]); // no permission: none of it is sent
     // The matching consent is asked on the check page, not in a section.
     if (ys.a['Consent: used for matching'] === true) out['Consent: used for matching'] = true;
     return out;
@@ -882,7 +888,7 @@ const StoryView = (h) => {
       const t = e.target;
       if (t.tagName === 'TEXTAREA') grow(t);
       if (t.type === 'range') { const f = ALL[Number(t.id.slice(2))]; sayScale(t, f); }
-      if (/^ys\d+$/.test(t.id)) { const f = ALL[Number(t.id.slice(2))]; if (f) delete ys.server[f.k]; readIn(); }
+      if (/^ys\d+$/.test(t.id)) { const f = ALL[Number(t.id.slice(2))]; if (f) delete ys.server[f.k]; readIn(); syncPlot(); }
       // The city box and an "Other" box save as you type too.
       if (/^ys\d+-[to]$/.test(t.id)) { const f = ALL[Number(t.id.slice(2).split('-')[0])]; delete ys.server[f.k]; readIn(); if (t.id.endsWith('-t') && !problem(f)) setErr(idOf(f.k), ''); }
     });
