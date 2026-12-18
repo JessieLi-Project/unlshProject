@@ -6,6 +6,8 @@ const LINE = 200; // single line text
 const LONG = 3000; // long text
 
 const text = (req = false) => ({ kind: 'text', req });
+const email = () => ({ kind: 'email', req: true });
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/; // the same rule as the site's other forms (api/_lib/enquiry.js)
 const long = (req = false) => ({ kind: 'long', req });
 const int = (min, max) => ({ kind: 'int', min, max });
 const many = (opts, { req = false, max = 0, alone = '' } = {}) => ({ kind: 'many', opts, req, max, alone });
@@ -17,6 +19,7 @@ const YNM = ['Yes', 'No', 'Maybe'];
 export const FIELDS = {
   // 01 The basics
   'Full name': text(true),
+  Email: email(), // added by the owner, 18 Dec: so the team can reach whoever sends a story
   'Job title': text(true),
   Organisation: text(),
   Industry: text(true),
@@ -131,7 +134,14 @@ export function validate(answers) {
       if (f.req) errors[name] = 'required';
       continue;
     }
-    if (f.kind === 'text' || f.kind === 'long') {
+    if (f.kind === 'email') {
+      if (typeof raw !== 'string') { errors[name] = 'type'; continue; }
+      const v = clean(raw, false);
+      if (!v) { errors[name] = 'required'; continue; }
+      if (v.length > LINE) { errors[name] = 'too_long'; continue; }
+      if (!EMAIL.test(v)) { errors[name] = 'email'; continue; }
+      fields[name] = v;
+    } else if (f.kind === 'text' || f.kind === 'long') {
       if (typeof raw !== 'string') { errors[name] = 'type'; continue; }
       const v = clean(raw, f.kind === 'long');
       if (v.length > (f.kind === 'long' ? LONG : LINE)) { errors[name] = 'too_long'; continue; }

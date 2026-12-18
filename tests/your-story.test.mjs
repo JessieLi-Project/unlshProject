@@ -6,6 +6,7 @@ import { validate, handle, FIELDS } from '../api/_lib/story.js';
 
 const good = () => ({
   'Full name': 'Test Person',
+  Email: 'test@example.com',
   'Job title': 'Engineer',
   Industry: 'Energy',
   'Country and city': 'Somewhere, Some city',
@@ -146,9 +147,9 @@ test('wrong types are refused, never coerced into something else', () => {
   assert.equal(validate([]).ok, false);
 });
 
-test('the field list matches the Airtable table (53 answer fields, no team fields)', () => {
+test('the field list matches the Airtable table (54 answer fields, no team fields)', () => {
   const names = Object.keys(FIELDS);
-  assert.equal(names.length, 53);
+  assert.equal(names.length, 54);
   for (const team of ['Status', 'Submitted', 'Show on website', 'Photo', 'Photo consent', 'Area', 'Webinars']) assert.ok(!names.includes(team));
 });
 
@@ -306,7 +307,7 @@ test('the questionnaire page uses exactly the server’s fields and options', as
     if (s.kind === 'many') assert.equal(f.max || 0, s.max, f.k);
     if (s.kind === 'int' && f.type === 'scale') assert.deepEqual([1, 5], [s.min, s.max], f.k);
     else if (s.kind === 'int') assert.deepEqual([f.min, f.max], [s.min, s.max], f.k);
-    assert.ok({ text: ['text'], long: ['long'], int: ['int', 'scale'], many: ['many'], one: ['one'], bool: ['bool'], date: ['date'] }[s.kind].includes(f.type), `${f.k}: page ${f.type}, server ${s.kind}`);
+    assert.ok({ email: ['email'], text: ['text'], long: ['long'], int: ['int', 'scale'], many: ['many'], one: ['one'], bool: ['bool'], date: ['date'] }[s.kind].includes(f.type), `${f.k}: page ${f.type}, server ${s.kind}`);
   }
   assert.equal(sections.length, 9);
 });
@@ -316,4 +317,13 @@ test("a look-alike Vercel project cannot send: only previews in Jessie's own tea
     const r = await handle({ ...req({}, { headers: { origin, 'content-type': 'application/json' } }), fetchImpl: async () => assert.fail('no save') });
     assert.equal(r.status, 403, origin);
   }
+});
+
+test('email: required, checked like the other forms, saved trimmed', () => {
+  const { Email, ...noEmail } = good();
+  assert.equal(validate(noEmail).errors.Email, 'required');
+  assert.equal(validate({ ...good(), Email: '   ' }).errors.Email, 'required');
+  for (const bad of ['test', 'test@', '@example.com', 'a b@example.com', 'test@example', 'test@example.c']) assert.equal(validate({ ...good(), Email: bad }).errors.Email, 'email', bad);
+  assert.equal(validate({ ...good(), Email: `${'a'.repeat(200)}@example.com` }).errors.Email, 'too_long');
+  assert.equal(validate({ ...good(), Email: ' test@example.com ' }).fields.Email, 'test@example.com');
 });

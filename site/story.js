@@ -6,6 +6,7 @@
 var YS_SECTIONS = [
   { n: '01', t: 'Let’s start with the basics', f: [
     { k: 'Full name', type: 'text', req: true, label: 'Full name', ac: 'name' },
+    { k: 'Email', type: 'email', req: true, label: 'Email', hint: 'Only the UN/SH team sees this, to reach you about matching.' },
     { k: 'Job title', type: 'text', req: true, label: 'Current job title', ac: 'organization-title' },
     { k: 'Organisation', type: 'text', label: 'Company or organisation', ac: 'organization' },
     { k: 'Industry', type: 'text', req: true, label: 'Industry', ui: 'pick', list: 'industries', create: true },
@@ -85,10 +86,10 @@ var YS_SECTIONS = [
 
 /* How each section is split into short pages: a page is one topic, one screen. [title (when not the first question), keys]. */
 var YS_PAGES = [
-  [{ t: 'About your work', k: ['Full name', 'Job title', 'Organisation', 'Industry', 'Years of experience'] },
+  [{ t: 'About you and your work', k: ['Full name', 'Email', 'Job title', 'Organisation', 'Industry'] },
     { t: 'Where you live', k: ['Country and city', 'Country of origin', 'Languages'] },
     { t: 'Your studies', k: ['Education', 'University or college', 'Field of study'] },
-    { t: 'Your expertise', k: ['Expertise', 'Past industries', 'Explain to a 15-year-old'] }],
+    { t: 'Your expertise', k: ['Expertise', 'Years of experience', 'Past industries', 'Explain to a 15-year-old'] }],
   [{ k: ['Road', 'Road, other'] }, { k: ['Road, deeper'] }],
   [{ k: ['Plot twists', 'Plot twists, other'] }, { k: ['Plot twists, deeper', 'Consent: plot twists used for matching'] }],
   [{ k: ['What makes you, you', 'What makes you, you: more'] }],
@@ -111,6 +112,7 @@ const StoryView = (h) => {
   const SENT_KEY = 'unsh-your-story-sent';
   const LINE = 200;
   const LONG = 3000;
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/; // the same rule as the other forms and the server
   const COUNT = YS_SECTIONS.length; // 9
   const REVIEW = COUNT + 1;
   const DONE = COUNT + 2;
@@ -201,7 +203,7 @@ const StoryView = (h) => {
   // What is sent and shown for an answer.
   const sendOf = (f) => { const v = ys.a[f.k]; return Array.isArray(v) && sendsText(f) ? textOf(f, v) : v; };
   // Time left, in step with the welcome's "10 to 12 minutes": each kind of question weighs what it takes to answer.
-  const WEIGH = { text: 15, long: 45, int: 8, date: 10, many: 30, one: 4, scale: 5, bool: 3, pick: 6, picks: 8, place: 12, select: 4, grid: 10 };
+  const WEIGH = { email: 10, text: 15, long: 45, int: 8, date: 10, many: 30, one: 4, scale: 5, bool: 3, pick: 6, picks: 8, place: 12, select: 4, grid: 10 };
   const PAGE_LIST = YS_PAGES.flatMap((ps, s) => ps.map((pg, p) => ({ i: s + 1, p, w: pg.k.reduce((n, k) => n + (byKey[k].ui === 'many' ? 6 : WEIGH[kind(byKey[k])]), 0) })));
   const TOTAL_W = PAGE_LIST.reduce((n, x) => n + x.w, 0);
   const minsLeft = () => { const at = PAGE_LIST.findIndex((x) => x.i === ys.i && x.p === ys.p); const w = PAGE_LIST.slice(Math.max(at, 0)).reduce((n, x) => n + x.w, 0); return Math.max(1, Math.round((11 * w) / TOTAL_W)); };
@@ -242,6 +244,7 @@ const StoryView = (h) => {
     const wrap = (html) => `<div class="ys-f" data-k="${esc(f.k)}"${hidden ? ' hidden' : ''}>${html}</div>`;
     if (!f.ui && f.type === 'text') return wrap(fld(id, label(f), 'text', `maxlength="${LINE}" autocomplete="${f.ac || 'off'}"`, f.hint ? esc(f.hint) : ''));
     if (!f.ui && f.type === 'long') return wrap(fld(id, label(f), 'textarea', `maxlength="${LONG}" rows="2"`, f.hint ? esc(f.hint) : ''));
+    if (f.type === 'email') return wrap(fld(id, label(f), 'email', 'maxlength="200" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"', f.hint ? esc(f.hint) : ''));
     if (f.type === 'int') return wrap(fld(id, label(f), 'number', `inputmode="numeric" min="${f.min}" max="${f.max}" step="1"`));
     if (f.type === 'date') return wrap(fld(id, label(f), 'date', ''));
     if (f.type === 'bool') {
@@ -484,11 +487,12 @@ const StoryView = (h) => {
     if (kind(f) === 'many' && f.max && v.length > f.max) return `Pick up to ${f.max === 5 ? 'five' : 'three'}.`;
     if (f.type === 'int') { const n = Number(v); if (!/^\d+$/.test(String(v).trim()) || n < f.min || n > f.max) return `Enter a whole number from ${f.min} to ${f.max}.`; }
     if (f.type === 'date' && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || +v.slice(0, 4) < 2020 || +v.slice(0, 4) > 2040 || Number.isNaN(Date.parse(v)))) return 'Enter a date between 2020 and 2040.';
+    if (f.type === 'email' && !EMAIL.test(String(v).trim())) return 'Enter an email like name@example.com.';
     if (f.type === 'text' && String(sendOf(f)).trim().length > LINE) return `Keep this under ${LINE} characters.`;
     if (f.type === 'long' && String(sendOf(f)).trim().length > LONG) return `Keep this under ${LONG} characters.`;
     // The server's checks run again on send; an answer it refused is marked here until it is changed.
     const sv = ys.server[f.k];
-    if (sv) return { too_long: 'This answer is too long.', too_many: 'Too many picked.', number: 'Enter a whole number in the range shown.', date: 'Enter a real date.', required: 'Please fill this in.' }[sv] || 'Please check this answer.';
+    if (sv) return { email: 'Enter an email like name@example.com.', too_long: 'This answer is too long.', too_many: 'Too many picked.', number: 'Enter a whole number in the range shown.', date: 'Enter a real date.', required: 'Please fill this in.' }[sv] || 'Please check this answer.';
     return '';
   };
   // Section 3's permission tick shows only once something in the section is shared; unticked, the section is not sent.
@@ -882,13 +886,14 @@ const StoryView = (h) => {
       if (/^ys\d+-c$/.test(t.id)) { const fc = ALL[Number(t.id.slice(2, -2))]; if (fc && !problem(fc)) setErr(idOf(fc.k), ''); return; }
       const f = ALL[Number((t.id || '').slice(2))];
       if (f && f.otherBox && kind(f) === 'select') { const o = document.getElementById(`${t.id}-o`); o.parentElement.hidden = t.value !== 'Other'; if (t.value === 'Other') o.focus(); }
-      if (f && t.getAttribute('aria-invalid') === 'true' && !problem(f)) setErr(t.id, '');
+      if (f && t.type !== 'text' && t.type !== 'email' && t.type !== 'number' && t.tagName !== 'TEXTAREA' && t.getAttribute('aria-invalid') === 'true' && !problem(f)) setErr(t.id, ''); // typed boxes clear on input
     });
     b.addEventListener('input', (e) => {
       const t = e.target;
       if (t.tagName === 'TEXTAREA') grow(t);
       if (t.type === 'range') { const f = ALL[Number(t.id.slice(2))]; sayScale(t, f); }
-      if (/^ys\d+$/.test(t.id)) { const f = ALL[Number(t.id.slice(2))]; if (f) delete ys.server[f.k]; readIn(); syncPlot(); }
+      // A fixed answer loses its message while typing, not on blur: a message vanishing on blur moves Continue away from the tap that caused the blur.
+      if (/^ys\d+$/.test(t.id)) { const f = ALL[Number(t.id.slice(2))]; if (f) delete ys.server[f.k]; readIn(); syncPlot(); if (f && t.getAttribute('aria-invalid') === 'true' && !problem(f)) setErr(t.id, ''); }
       // The city box and an "Other" box save as you type too.
       if (/^ys\d+-[to]$/.test(t.id)) { const f = ALL[Number(t.id.slice(2).split('-')[0])]; delete ys.server[f.k]; readIn(); if (t.id.endsWith('-t') && !problem(f)) setErr(idOf(f.k), ''); }
     });
