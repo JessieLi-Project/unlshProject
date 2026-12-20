@@ -515,7 +515,8 @@ fieldset.is-bad .ys-radios { outline: 2px solid #b3261e; outline-offset: 6px; bo
   .view > .fr-sec.fr-close { padding-bottom: clamp(96px, 24vw, 200px); } /* room for the big UN/SH mark, as before */
   .fr-sec .section-head { margin-bottom: 20px; }
   /* Front page */
-  .rt-photo { aspect-ratio: 16 / 10; }
+  /* A fixed height, not aspect-ratio: the box stretches in its grid row and iOS Safari let the row collapse to 0 (owner's iPhone, 20 Dec). */
+  .rt-photo { align-self: start; aspect-ratio: auto; height: clamp(200px, 56vw, 320px); }
   .rt-photo img { object-position: 50% 38%; } /* the face above the route card that overlaps the photo */
   /* How UN/SH works: no site screenshot on a phone (it read as a page inside the page); three alike steps (home.js) */
   .front-how .fh-frame { display: none; }
@@ -530,7 +531,7 @@ fieldset.is-bad .ys-radios { outline: 2px solid #b3261e; outline-offset: 6px; bo
   .fa-col ol { gap: 10px; }
   .fs-card { padding-block: 14px; }
   /* Students: the photo under the matching demo, and one sample match instead of two */
-  .hero-photo { aspect-ratio: 3 / 2; }
+  .hero-photo { aspect-ratio: auto; height: clamp(220px, 60vw, 340px); }
   .hero-photo img { object-position: 50% 44%; } /* the face above the Next live caption */
   .hero .matches > .match ~ .match { display: none; }
   /* Footer: the three link lists in two columns, Schools and Mentors sharing the second */
