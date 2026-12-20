@@ -356,7 +356,7 @@ const StoryView = (h) => {
     return text ? esc(text.length > 160 ? `${text.slice(0, 157)}…` : text) + (scales ? ' · style set' : '') : scales ? 'Style set' : '<i>Nothing yet</i>';
   };
   // Marked when the server refused something, or an answer is missing (a draft saved before a question was added).
-  const needsLook = (n) => ys.bad.includes(n) || !checkSection(n);
+  const needsLook = (n) => !checkSection(n); // problem() includes a server refusal until that answer is changed, so a fixed section loses its mark
   const review = () => `<div class="mf-bar"><button class="mf-back" type="button" id="ysBack">${ic('left')}Back</button><span class="num">Last step</span></div>
     ${dots()}
     <div class="q-in"><div class="ys-head"><h1 id="qtext" tabindex="-1">Check your answers</h1><p class="q-sub">Change anything you like, then send your story.</p></div>
