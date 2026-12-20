@@ -372,7 +372,8 @@ const StoryView = (h) => {
     <div class="actions"><a class="btn btn-primary" href="#for-mentors">Back to For mentors</a><a class="btn btn-quiet" href="#home">Go to the home page</a></div></div>`;
 
   const body = () => (ys.i === 0 ? welcome() : ys.i <= COUNT ? section() : ys.i === REVIEW ? review() : doneView());
-  const page = (back) => `<section class="mf ys">${top(back || 'for-mentors')}<div class="mf-col ys-col" id="ysBox">${body()}</div></section>`;
+  const page = (back) => { askReset = false; return pageHtml(back); }; // arriving afresh closes a Start again question left open
+  const pageHtml = (back) => `<section class="mf ys">${top(back || 'for-mentors')}<div class="mf-col ys-col" id="ysBox">${body()}</div></section>`;
 
   /* ---------- Answers ---------- */
   const filled = (k) => { const v = ys.a[k]; return !(v === undefined || v === null || v === '' || v === false || (Array.isArray(v) && !v.length)); };

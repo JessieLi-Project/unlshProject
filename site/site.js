@@ -449,7 +449,7 @@
   const advance = () => {
     clearTimeout(qfTimer);
     const st = STEPS[match.i];
-    if (st.id === 'topics' && !match.a.topics.length) { const qe = qEl('qerr'); if (qe) qe.textContent = 'Tick at least one, or “Not sure yet”.'; return; }
+    if (st.id === 'topics' && !match.a.topics.length) { const qe = qEl('qerr'); if (qe) { qe.textContent = ''; requestAnimationFrame(() => { qe.textContent = 'Tick at least one, or “Not sure yet”.'; }); } return; } // set on the next frame so a second press is announced too
     if (reading || (st.kind === 'one' && match.a[st.id] === null)) return;
     keepWords();
     if (match.i < STEPS.length - 1) { match.i += 1; drawStep(1); focusQ(); return; }
@@ -673,14 +673,19 @@
   const bindEnquiry = (formId, type, map, required, emails, thanks) => {
     const f = document.getElementById(formId);
     bindLive(f);
-    const started = Date.now(); const id = newId(); // the same id on a retry, so a send that did arrive is not saved twice
+    let started = Date.now(); const id = newId(); // the same id on a retry, so a send that did arrive is not saved twice
     const btn = f.querySelector('button[type="submit"]'); const label = btn.innerHTML;
     const alertEl = f.querySelector('.form-alert');
     let sending = false;
     const busy = (on) => { sending = on; btn.disabled = on; btn.innerHTML = on ? 'Sending…' : label; };
     // Leaving midway keeps what was typed (this tab only) until it is sent.
     const KEEP = `unsh-form-${formId}`;
-    try { const kept = JSON.parse(sessionStorage.getItem(KEEP) || '{}'); Object.keys(map).forEach((el) => { const x = document.getElementById(el); if (x && typeof kept[el] === 'string' && !x.value) x.value = kept[el]; }); } catch (err) { /* nothing kept */ }
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(KEEP) || '{}');
+      let back = false;
+      Object.keys(map).forEach((el) => { const x = document.getElementById(el); if (x && typeof kept[el] === 'string' && kept[el] && !x.value) { x.value = kept[el]; back = true; } });
+      if (back) started -= 2000; // typed earlier: a send straight after coming back is a person, not a bot (server minimum 1.5 s)
+    } catch (err) { /* nothing kept */ }
     f.addEventListener('input', () => { try { const o = {}; Object.keys(map).forEach((el) => { o[el] = document.getElementById(el).value; }); sessionStorage.setItem(KEEP, JSON.stringify(o)); } catch (err) { /* storage full or off */ } });
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -909,7 +914,7 @@
     f.addEventListener('change', sayAge);
     f.addEventListener('input', sayAge);
     // A choice that leads to another page says so on the button before it is pressed (no surprise jump).
-    f.addEventListener('change', (e) => { if (e.target.name !== 'who') return; const go = document.getElementById('go'); if (go) go.textContent = { staff: 'Go to the schools page', role: 'Go to the mentor page' }[e.target.value] || 'Continue'; });
+    f.addEventListener('change', (e) => { if (e.target.name !== 'who') return; const we = document.getElementById('who-e'); if (we) we.textContent = ''; const go = document.getElementById('go'); if (go) go.textContent = { staff: 'Go to the schools page', role: 'Go to the mentor page' }[e.target.value] || 'Continue'; });
     f.addEventListener('submit', (e) => { e.preventDefault(); signupStep(); });
     f.addEventListener('click', (e) => {
       // Switching between Google and email keeps what was typed.
