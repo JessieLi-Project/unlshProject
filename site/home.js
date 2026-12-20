@@ -401,7 +401,7 @@ const HomeView = (u) => {
   ];
   const howShow = () => `<div class="fh-show">
       <div class="fh-steps" role="tablist" aria-orientation="vertical" aria-label="How UN/SH works">${HOW.map(([id, t, d], k) => `<button class="fh-step" type="button" role="tab" id="fhTab-${id}" aria-controls="fhPan-${id}" aria-selected="${k === 0}" tabindex="${k ? -1 : 0}" data-reveal style="--d:${k * 80}ms"><span class="fh-n">${k + 1}</span><span class="fh-tx"><b>${t}</b><span>${d}</span></span></button>`).join('')}</div>
-      <div class="fh-frame" data-reveal style="--d:120ms">${HOW.map(([id, , , alt], k) => `<div class="fh-pan" role="tabpanel" id="fhPan-${id}" aria-labelledby="fhTab-${id}" tabindex="0"${k ? ' hidden' : ''}><picture><source media="(max-width: 600px)" srcset="img/how-${id}-phone.jpg"><img src="img/how-${id}-wide.jpg" alt="${esc(alt)}" width="1536" height="960"${k ? ' loading="lazy"' : ''} decoding="async" draggable="false"></picture></div>`).join('')}</div>
+      <div class="fh-frame" data-reveal style="--d:120ms">${HOW.map(([id, , , alt], k) => `<div class="fh-pan" role="tabpanel" id="fhPan-${id}" aria-labelledby="fhTab-${id}" tabindex="0"${k ? ' hidden' : ''}><picture><source media="(max-width: 600px)" srcset="img/how-${id}-phone.jpg"><img src="img/how-${id}-wide.jpg" alt="${esc(alt)}" width="1536" height="960" loading="lazy" decoding="async" draggable="false"></picture></div>`).join('')}</div>
     </div>`;
   const front = () => {
     const c = frontCast();
@@ -500,8 +500,25 @@ const HomeView = (u) => {
       tabs.forEach((t, j) => { const on = j === k; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; pans[j].hidden = !on; });
       if (focus) tabs[k].focus();
     };
+    // On a phone the screens are site screenshots at full size, a page inside the page (owner, 20 Dec): there the frame is
+    // hidden (pages.css) and the steps are a plain list, not tabs. Wider screens get the tabs back, also after a resize.
+    const phone = matchMedia('(max-width: 600px)');
+    const list = view.querySelector('.front-how .fh-steps');
+    const mode = () => {
+      const p = phone.matches;
+      list.setAttribute('role', p ? 'list' : 'tablist');
+      if (p) list.removeAttribute('aria-orientation'); else list.setAttribute('aria-orientation', 'vertical');
+      tabs.forEach((t, j) => {
+        if (p) { t.setAttribute('role', 'listitem'); t.removeAttribute('aria-selected'); t.removeAttribute('aria-controls'); t.removeAttribute('tabindex'); t.disabled = true; }
+        else { t.setAttribute('role', 'tab'); t.setAttribute('aria-controls', pans[j].id); t.disabled = false; }
+      });
+      if (!p) pick(Math.max(0, pans.findIndex((x) => !x.hidden)));
+    };
+    mode();
+    phone.addEventListener('change', mode);
+    u.onLeave(() => phone.removeEventListener('change', mode));
     // The other two screens load lazily, then early once the page is quiet, so a tab never opens on an empty frame.
-    later(1500, () => pans.forEach((p) => { const im = p.querySelector('img'); if (im) im.loading = 'eager'; }));
+    later(1500, () => { if (!phone.matches) pans.forEach((p) => { const im = p.querySelector('img'); if (im) im.loading = 'eager'; }); });
     tabs.forEach((t, k) => {
       t.addEventListener('click', () => pick(k));
       t.addEventListener('keydown', (e) => {

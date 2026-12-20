@@ -517,7 +517,11 @@ fieldset.is-bad .ys-radios { outline: 2px solid #b3261e; outline-offset: 6px; bo
   /* Front page */
   .rt-photo { aspect-ratio: 16 / 10; }
   .rt-photo img { object-position: 50% 38%; } /* the face above the route card that overlaps the photo */
-  .fh-pan img { aspect-ratio: 7 / 6; } /* ends in the gap after the first row of choices */
+  /* How UN/SH works: no site screenshot on a phone (it read as a page inside the page); three alike steps (home.js) */
+  .front-how .fh-frame { display: none; }
+  .front-how .fh-steps { gap: 8px; }
+  .front-how .fh-step, .front-how .fh-step[aria-selected="true"] { padding: 14px 16px; background: var(--tint); border-color: transparent; color: var(--ink-2); cursor: default; opacity: 1; }
+  .front-how .fh-step .fh-n { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .fr-mentors .cr-ph { height: 170px; }
   .rules { grid-auto-rows: auto; }
   .rule { padding-block: 8px; }
