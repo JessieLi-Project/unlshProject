@@ -504,3 +504,44 @@ fieldset.is-bad .ys-radios { outline: 2px solid #b3261e; outline-offset: 6px; bo
   .ys .ts-dropdown .option:hover { background: var(--tint); }
 }
 @media (prefers-reduced-motion: reduce) { .ys-cell, .ys-cell .i, .ys-sugg button { transition: none; } }
+
+/* ==========================================================================
+   Phone pass, 20 Dec (owner, on an iPhone: the pages were the desktop sections stacked, about 11 screens for the front
+   page). Phone only: tighter section spacing, shorter photos, a compact footer, and blocks below the first screen show
+   at once instead of fading in one by one. Tablet and laptop are unchanged.
+   ========================================================================== */
+@media (max-width: 600px) {
+  .view > .fr-sec:not(:first-child) { padding-block: 40px; }
+  .view > .fr-sec.fr-close { padding-bottom: clamp(96px, 24vw, 200px); } /* room for the big UN/SH mark, as before */
+  .fr-sec .section-head { margin-bottom: 20px; }
+  /* Front page */
+  .rt-photo { aspect-ratio: 16 / 10; }
+  .rt-photo img { object-position: 50% 38%; } /* the face above the route card that overlaps the photo */
+  .fh-pan img { aspect-ratio: 7 / 6; } /* ends in the gap after the first row of choices */
+  .fr-mentors .cr-ph { height: 170px; }
+  .rules { grid-auto-rows: auto; }
+  .rule { padding-block: 8px; }
+  .fa-col { padding: 16px 18px; }
+  .fa-k { margin-bottom: 10px; }
+  .fa-col ol { gap: 10px; }
+  .fs-card { padding-block: 14px; }
+  /* Students: the photo under the matching demo, and one sample match instead of two */
+  .hero-photo { aspect-ratio: 3 / 2; }
+  .hero-photo img { object-position: 50% 44%; } /* the face above the Next live caption */
+  .hero .matches > .match ~ .match { display: none; }
+  /* Footer: the three link lists in two columns, Schools and Mentors sharing the second */
+  .foot { padding-block: 36px 24px; }
+  .foot-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 16px; }
+  .foot-grid > :first-child { grid-column: 1 / -1; }
+  .foot-grid > :nth-child(2) { grid-column: 1; grid-row: 2 / span 2; }
+  .foot-grid > :nth-child(3), .foot-grid > :last-child { grid-column: 2; }
+  .foot-line { margin-top: 6px; }
+  .foot h4 { margin-bottom: 2px; }
+  .foot ul { gap: 0; }
+  .foot .note { margin-top: 20px; }
+  .foot-mark { margin-top: 16px; }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+  /* Past the first screen, a block shows as soon as it is in view: no staggered wait that leaves empty space mid-scroll. */
+  .fr-js .view > :not(:first-child) [data-reveal].in { animation-delay: 0ms; animation-duration: 360ms; }
+}
