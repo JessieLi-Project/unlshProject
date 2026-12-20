@@ -352,11 +352,13 @@ const StoryView = (h) => {
     if (s.n === '03' && plotHeld()) return `${esc(text.length > 110 ? `${text.slice(0, 107)}…` : text)} · <i>Not sent, as the permission is not ticked</i>`;
     return text ? esc(text.length > 160 ? `${text.slice(0, 157)}…` : text) + (scales ? ' · style set' : '') : scales ? 'Style set' : '<i>Nothing yet</i>';
   };
+  // Marked when the server refused something, or an answer is missing (a draft saved before a question was added).
+  const needsLook = (n) => ys.bad.includes(n) || !checkSection(n);
   const review = () => `<div class="mf-bar"><button class="mf-back" type="button" id="ysBack">${ic('left')}Back</button><span class="num">Last step</span></div>
     ${dots()}
     <div class="q-in"><div class="ys-head"><h1 id="qtext" tabindex="-1">Check your answers</h1><p class="q-sub">Change anything you like, then send your story.</p></div>
       ${ys.err ? `<div class="ys-alert" role="alert">${ys.err}</div>` : ''}
-      <ol class="ys-review">${YS_SECTIONS.map((s, k) => `<li${ys.bad.includes(k + 1) ? ' class="is-bad"' : ''}><div><b><span class="num">${s.n}</span> ${esc(s.t)}</b>${ys.bad.includes(k + 1) ? '<span class="ys-flag">Needs a look</span>' : ''}<p>${summary(s)}</p></div><button class="btn btn-quiet btn-sm" type="button" data-edit="${k + 1}" aria-label="Change ${esc(s.t)}">Change</button></li>`).join('')}</ol>
+      <ol class="ys-review">${YS_SECTIONS.map((s, k) => `<li${needsLook(k + 1) ? ' class="is-bad"' : ''}><div><b><span class="num">${s.n}</span> ${esc(s.t)}</b>${needsLook(k + 1) ? '<span class="ys-flag">Needs a look</span>' : ''}<p>${summary(s)}</p></div><button class="btn btn-quiet btn-sm" type="button" data-edit="${k + 1}" aria-label="Change ${esc(s.t)}">Change</button></li>`).join('')}</ol>
       <div class="fld"><label class="check"><input type="checkbox" id="ysOk"${ys.a['Consent: used for matching'] ? ' checked' : ''}><span>I agree that UN/SH may keep these answers and use them to match me with students.</span></label><p class="err" id="ysOk-e" role="alert"></p></div>
       <div class="ys-hp" aria-hidden="true"><label for="ysHp">Leave this empty</label><input id="ysHp" name="ys-trap-x" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true"></div>
       <div class="mf-act"><button class="btn btn-primary mf-go" type="button" id="ysSend"${ys.sending ? ' disabled' : ''}>${ys.sending ? 'Sending…' : `Send my story ${ic('arrow')}`}</button></div><span class="mf-end" aria-hidden="true"></span></div>`;

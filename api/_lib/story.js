@@ -8,6 +8,7 @@ const LONG = 3000; // long text
 const text = (req = false) => ({ kind: 'text', req });
 const email = () => ({ kind: 'email', req: true });
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/; // the same rule as the site's other forms (api/_lib/enquiry.js)
+const HIDDEN = /[\u0085\u200b-\u200d\u2060\ufeff]/; // invisible marks \s misses: refused, so Airtable never rejects a 'valid' email
 const long = (req = false) => ({ kind: 'long', req });
 const int = (min, max) => ({ kind: 'int', min, max });
 const many = (opts, { req = false, max = 0, alone = '' } = {}) => ({ kind: 'many', opts, req, max, alone });
@@ -139,7 +140,7 @@ export function validate(answers) {
       const v = clean(raw, false);
       if (!v) { errors[name] = 'required'; continue; }
       if (v.length > LINE) { errors[name] = 'too_long'; continue; }
-      if (!EMAIL.test(v)) { errors[name] = 'email'; continue; }
+      if (!EMAIL.test(v) || HIDDEN.test(v)) { errors[name] = 'email'; continue; }
       fields[name] = v;
     } else if (f.kind === 'text' || f.kind === 'long') {
       if (typeof raw !== 'string') { errors[name] = 'type'; continue; }

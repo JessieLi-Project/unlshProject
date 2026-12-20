@@ -326,4 +326,6 @@ test('email: required, checked like the other forms, saved trimmed', () => {
   for (const bad of ['test', 'test@', '@example.com', 'a b@example.com', 'test@example', 'test@example.c']) assert.equal(validate({ ...good(), Email: bad }).errors.Email, 'email', bad);
   assert.equal(validate({ ...good(), Email: `${'a'.repeat(200)}@example.com` }).errors.Email, 'too_long');
   assert.equal(validate({ ...good(), Email: ' test@example.com ' }).fields.Email, 'test@example.com');
+  // hidden characters (review 20 Dec): a line break or zero-width mark inside an email is refused, never saved
+  for (const bad of ['a\u0085b@example.com', 'a\u200bb@example.com', 'a\u2060b@example.com', 'a\ufeffb@example.com']) assert.equal(validate({ ...good(), Email: bad }).errors.Email, 'email', JSON.stringify(bad));
 });
