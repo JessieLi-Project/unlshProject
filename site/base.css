@@ -64,6 +64,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { min-width: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+/* A field brought into view (focus after an error) keeps its label clear of the sticky top bar. */
+:is(input, select, textarea, .ts-control) { scroll-margin-top: 56px; }
 body {
   margin: 0;
   background: var(--paper);

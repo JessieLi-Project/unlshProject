@@ -366,7 +366,7 @@
       <div class="q-head"><h1 id="qtext" tabindex="-1">${st.kind === 'break' ? '' : `<span class="sr">Question ${n} of ${ASKED}. </span>`}${esc(st.q)}</h1>
         ${st.kind === 'break' ? '<p class="q-sub">Every mentor here hit a setback on the way. Here are two:</p>' : st.sub ? `<p class="q-sub">${esc(st.sub)}</p>` : ''}</div>
       ${body}
-      <div class="mf-act"><button class="btn btn-primary mf-go" type="button" id="next">${go}</button></div><span class="mf-end" aria-hidden="true"></span></div>`;
+      <div class="mf-act">${st.id === 'topics' ? '<p class="err q-err" id="qerr" role="alert"></p>' : ''}<button class="btn btn-primary mf-go" type="button" id="next">${go}</button></div><span class="mf-end" aria-hidden="true"></span></div>`;
     if (barWatch) { barWatch.disconnect(); barWatch.observe(box.querySelector('.mf-end')); }
     if (st.id === 'who') { qEl('words').value = match.a.words; countWords(); }
     markStep();
@@ -421,7 +421,8 @@
       next.hidden = match.a[st.id] === null || moving;
     } else if (st.kind === 'many') {
       document.querySelectorAll('#qbox .tick').forEach((b) => b.setAttribute('aria-pressed', String(match.a[st.id].includes(b.dataset.id))));
-      next.disabled = st.id === 'topics' && !match.a.topics.length;
+      // Continue is never a dead grey button: pressed with nothing ticked it says what to do (advance); a tick clears that.
+      const qe = qEl('qerr'); if (qe && match.a.topics.length) qe.textContent = '';
     }
     drawFits();
   };
@@ -448,7 +449,8 @@
   const advance = () => {
     clearTimeout(qfTimer);
     const st = STEPS[match.i];
-    if (reading || (st.kind === 'one' && match.a[st.id] === null) || (st.id === 'topics' && !match.a.topics.length)) return;
+    if (st.id === 'topics' && !match.a.topics.length) { const qe = qEl('qerr'); if (qe) qe.textContent = 'Tick at least one, or “Not sure yet”.'; return; }
+    if (reading || (st.kind === 'one' && match.a[st.id] === null)) return;
     keepWords();
     if (match.i < STEPS.length - 1) { match.i += 1; drawStep(1); focusQ(); return; }
     finish();
@@ -612,7 +614,8 @@
     return t.getFullYear() === Number(y) && t.getMonth() + 1 === Number(m) && t.getDate() === Number(d) ? iso : 'bad';
   };
   const val = (id) => (id === 'dob' ? dobVal() : document.getElementById(id).value.trim());
-  const focusIn = (id) => { const el = document.getElementById(id); (el.tagName === 'FIELDSET' ? el.querySelector('input, select') : el).focus(); };
+  // Focus the field, then bring its whole block (label, box, message) to the middle: Safari's own focus scroll left the label under the top bar.
+  const focusIn = (id) => { const el = document.getElementById(id); (el.tagName === 'FIELDSET' ? el.querySelector('input, select') : el).focus({ preventScroll: true }); (el.closest('.fld') || el).scrollIntoView({ block: 'center' }); };
   const checkRequired = (ids, emails = []) => {
     const good = ids.map((id) => setErr(id, val(id) ? (emails.includes(id) && !EMAIL.test(val(id)) ? 'Enter an email like name@example.com.' : '') : 'Please fill this in.'));
     const firstBad = ids.find((id, i) => !good[i]);
@@ -675,6 +678,10 @@
     const alertEl = f.querySelector('.form-alert');
     let sending = false;
     const busy = (on) => { sending = on; btn.disabled = on; btn.innerHTML = on ? 'Sending…' : label; };
+    // Leaving midway keeps what was typed (this tab only) until it is sent.
+    const KEEP = `unsh-form-${formId}`;
+    try { const kept = JSON.parse(sessionStorage.getItem(KEEP) || '{}'); Object.keys(map).forEach((el) => { const x = document.getElementById(el); if (x && typeof kept[el] === 'string' && !x.value) x.value = kept[el]; }); } catch (err) { /* nothing kept */ }
+    f.addEventListener('input', () => { try { const o = {}; Object.keys(map).forEach((el) => { o[el] = document.getElementById(el).value; }); sessionStorage.setItem(KEEP, JSON.stringify(o)); } catch (err) { /* storage full or off */ } });
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (sending) return;
@@ -690,6 +697,7 @@
           body: JSON.stringify({ type, fields, hp: f.querySelector('.ys-hp input').value, t: Date.now() - started, id }) });
       } catch (err) { r = null; } finally { clearTimeout(timer); }
       if (r && r.ok) {
+        try { sessionStorage.removeItem(KEEP); } catch (err) { /* storage off */ }
         f.outerHTML = notSent(thanks);
         const n = main.querySelector('.note-box[role="status"]'); n.tabIndex = -1; n.focus();
         return;
@@ -900,6 +908,8 @@
     const sayAge = (e) => { if (!/^dob-[dmy]$/.test(e.target.id)) return; const line = document.getElementById('dob-age'); const v = dobVal(); if (line) line.textContent = v && v !== 'bad' ? ageLine(ageOf(v)) : ''; };
     f.addEventListener('change', sayAge);
     f.addEventListener('input', sayAge);
+    // A choice that leads to another page says so on the button before it is pressed (no surprise jump).
+    f.addEventListener('change', (e) => { if (e.target.name !== 'who') return; const go = document.getElementById('go'); if (go) go.textContent = { staff: 'Go to the schools page', role: 'Go to the mentor page' }[e.target.value] || 'Continue'; });
     f.addEventListener('submit', (e) => { e.preventDefault(); signupStep(); });
     f.addEventListener('click', (e) => {
       // Switching between Google and email keeps what was typed.
@@ -1034,10 +1044,10 @@
     'mentors': ['Mentors', pagesView.roleModels, pagesView.bindRoleModels],
     match: ['Find your mentors', matchPage, bindMatchPage],
     matches: ['Your mentors', matchesPage, bindMatches],
-    schools: ['For schools', schools, () => { homeView.bindPreview(); bindEnquiry('contactForm', 'School', { cname: 'Name', cschool: 'School or university', cemail: 'Email', cmsg: 'Message' }, ['cname', 'cschool', 'cemail'], ['cemail'], '<b>Thank you.</b> We have your message and will reply by email.'); }],
+    schools: ['For schools', schools, () => { homeView.bindPreview(); bindEnquiry('contactForm', 'School', { cname: 'Name', cschool: 'School or university', cemail: 'Email', cmsg: 'Message' }, ['cname', 'cschool', 'cemail'], ['cemail'], '<b>Thank you.</b> We have your message and will reply by email. Meanwhile, <a href="#webinars">see the upcoming webinars</a>.'); }],
     safety: ['Safety and parents', pagesView.safety, pagesView.bindSafety],
     'your-story': [storyView.title, () => storyView.page(backTo === 'your-story' ? '' : backTo), storyView.bind],
-    'for-mentors': ['For mentors', become, () => bindEnquiry('applyForm', 'Mentor', { aname: 'Name', aemail: 'Email', ajob: 'Job', aroute: 'Route in one line' }, ['aname', 'aemail', 'ajob', 'aroute'], ['aemail'], '<b>Thank you.</b> We have your application and will email you to arrange a short call.')],
+    'for-mentors': ['For mentors', become, () => bindEnquiry('applyForm', 'Mentor', { aname: 'Name', aemail: 'Email', ajob: 'Job', aroute: 'Route in one line' }, ['aname', 'aemail', 'ajob', 'aroute'], ['aemail'], '<b>Thank you.</b> We have your application and will email you to arrange a short call. While you wait, <a href="#your-story">tell us your story</a>, so we can match you with the right students.')],
     signup: ['Sign up', signup, bindSignup],
     login: ['Log in', pagesView.login, pagesView.bindLogin],
   };

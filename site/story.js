@@ -234,6 +234,7 @@ const StoryView = (h) => {
   const save = () => { if (ys.i >= 1 && ys.i <= REVIEW) { ys.resume = ys.i; ys.resumeP = ys.i <= COUNT ? ys.p : 0; } try { localStorage.setItem(KEY, JSON.stringify({ a: ys.a, id: ys.id, startedAt: ys.startedAt, i: ys.resume, p: ys.resumeP })); } catch (e) { /* kept for this visit only */ } };
   const forget = () => { try { localStorage.removeItem(KEY); } catch (e) { /* nothing to clear */ } };
   let ys = load();
+  let askReset = false; // "Start again" pressed: ask before erasing
   const started = () => Object.keys(ys.a).length > 0;
 
   /* ---------- Drawing ---------- */
@@ -311,7 +312,9 @@ const StoryView = (h) => {
       <p class="lead">You are so much more than your job title. Help us get to know the person behind the professional, so we can connect you with students who could benefit most from your unique journey. There are no right or wrong answers.</p>
       <ul class="ys-facts"><li>${ic('clock')}About 10 to 12 minutes</li><li>${ic('check')}9 short sections</li><li>${ic('shield')}Your answers are saved on this device until you send them</li></ul>
       <div class="ys-start">${started()
-    ? `<button class="btn btn-primary mf-go" type="button" id="ysGo">Continue where you left off ${ic('arrow')}</button><button class="link-btn" type="button" id="ysReset">Start again</button>`
+    ? (askReset
+      ? `<p class="ys-ask" role="alert">Erase all your answers and start again? This cannot be undone.</p><div class="ys-ask-act"><button class="btn btn-primary" type="button" id="ysResetNo">Keep my answers</button><button class="btn btn-quiet" type="button" id="ysResetYes">Erase and start again</button></div>`
+      : `<button class="btn btn-primary mf-go" type="button" id="ysGo">Continue where you left off ${ic('arrow')}</button><button class="link-btn" type="button" id="ysReset">Start again</button>`)
     : `<button class="btn btn-primary mf-go" type="button" id="ysGo">Start ${ic('arrow')}</button>`}</div>
       <p class="ys-small">Your answers go to the UN/SH team, who use them to match you with students.</p></div>`;
 
@@ -821,7 +824,10 @@ const StoryView = (h) => {
     b.addEventListener('click', (e) => {
       const t = e.target;
       if (t.closest('#ysGo')) { if (!ys.startedAt) ys.startedAt = Date.now(); if (started()) goTo(ys.resume, ys.resume <= COUNT ? Math.min(ys.resumeP, lastPage(ys.resume)) : 0); else goTo(1); return; }
-      if (t.closest('#ysReset')) { forget(); ys = fresh(); draw(); return; }
+      // Start again asks first (on the page, not a pop-up); the safe choice has the focus.
+      if (t.closest('#ysReset')) { askReset = true; draw(); document.getElementById('ysResetNo').focus(); return; }
+      if (t.closest('#ysResetNo')) { askReset = false; draw(); document.getElementById('ysReset').focus(); return; }
+      if (t.closest('#ysResetYes')) { askReset = false; forget(); ys = fresh(); draw(); document.getElementById('ysGo').focus(); return; }
       if (t.closest('#ysBack')) { clearTimeout(tapping); tapping = 0; back(); return; }
       if (t.closest('#ysNext')) { clearTimeout(tapping); tapping = 0; next(); return; }
       if (t.closest('#ysMore')) { readIn(); if (showErrors()) goTo(ys.i, ys.p + 1); return; }
@@ -829,7 +835,7 @@ const StoryView = (h) => {
       if (op) { tapOne(op); return; }
       if (t.closest('#ysSend')) { send(); return; }
       const ed = t.closest('[data-edit]');
-      if (ed) { const n = Number(ed.dataset.edit); ys.back = true; ys.err = ''; goTo(n, badPage(n)); if (ys.bad.includes(ys.i)) showErrors(); return; }
+      if (ed) { const n = Number(ed.dataset.edit); ys.back = true; ys.err = ''; goTo(n, badPage(n)); if (needsLook(n)) showErrors(); return; } // a marked section opens with its messages showing
       const sg = t.closest('.ys-sugg button');
       if (sg) {
         const sel = sg.closest('.fld').querySelector('select.ys-pick');
@@ -885,10 +891,11 @@ const StoryView = (h) => {
       if (t.type === 'radio') { const f = ALL[Number(t.name.slice(2))]; ys.a[f.k] = t.value; delete ys.server[f.k]; setErr(t.name, ''); save(); return; }
       if (t.id === 'ysOk') { ys.a['Consent: used for matching'] = t.checked; if (t.checked) document.getElementById('ysOk-e').textContent = ''; save(); return; }
       readIn();
-      if (/^ys\d+-c$/.test(t.id)) { const fc = ALL[Number(t.id.slice(2, -2))]; if (fc && !problem(fc)) setErr(idOf(fc.k), ''); return; }
+      if (/^ys\d+-c$/.test(t.id)) { const fc = ALL[Number(t.id.slice(2, -2))]; if (fc && document.getElementById(`${idOf(fc.k)}-e`)?.textContent) setErr(idOf(fc.k), problem(fc)); return; }
       const f = ALL[Number((t.id || '').slice(2))];
       if (f && f.otherBox && kind(f) === 'select') { const o = document.getElementById(`${t.id}-o`); o.parentElement.hidden = t.value !== 'Other'; if (t.value === 'Other') o.focus(); }
-      if (f && t.type !== 'text' && t.type !== 'email' && t.type !== 'number' && t.tagName !== 'TEXTAREA' && t.getAttribute('aria-invalid') === 'true' && !problem(f)) setErr(t.id, ''); // typed boxes clear on input
+      // A shown message follows the answer: cleared when fixed, reworded when half fixed (country picked, city still missing). Typed boxes do this on input.
+      if (f && t.type !== 'text' && t.type !== 'email' && t.type !== 'number' && t.tagName !== 'TEXTAREA' && t.getAttribute('aria-invalid') === 'true') setErr(t.id, problem(f));
     });
     b.addEventListener('input', (e) => {
       const t = e.target;
